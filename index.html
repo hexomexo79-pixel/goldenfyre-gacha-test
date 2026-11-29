@@ -533,6 +533,10 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
 .binder .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .binder .slv{position:relative;aspect-ratio:5/7;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);padding:4px}
 .binder .slv .card{width:100%;height:100%}
+.ldnote{white-space:pre-line;margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#1b1712;border:1px solid #3b3227;font:italic 15px/1.55 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#d6ccb8}
+.ldsw{display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.25);vertical-align:middle}
+.ldrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.ldkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}.ldkey div{display:flex;align-items:center;gap:6px;font:800 15px ui-monospace,Menlo,monospace}
 .binder .flip3.tapok .ff .card{pointer-events:auto;cursor:pointer}
 .binder .card .meta{display:block!important;font-size:clamp(7px,6.5cqw,11px);margin-bottom:calc(1.9em + 4px)}
 .binder .pencil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font:italic 13px/1.35 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#b9b3a3;opacity:.6;white-space:pre-line}
@@ -2566,6 +2570,7 @@ async function route(reset) {
     else if (h.startsWith('#/news')) renderNews();
     else if (h.startsWith('#/sleeves')) await renderSleeves();
     else if (h.startsWith('#/thinpaper')) await renderThinpaper();
+    else if (h.startsWith('#/ledger')) await renderLedger();
     else if (h.startsWith('#/event/collection')) await renderEvent('collection');
     else if (h.startsWith('#/event/sets/creators')) await renderEvent('csets');
     else if (h.startsWith('#/event/sets')) await renderEvent('sets');
@@ -2739,7 +2744,7 @@ async function renderSleeves() {
     $('#slprev').onclick = () => { S.slv.page--; draw(); };
     $('#slnext').onclick = () => { S.slv.page++; draw(); };
     app.querySelectorAll('[data-fk]').forEach(el => el.onclick = () => { const k = el.dataset.fk; S.slvFlip.has(k) ? S.slvFlip.delete(k) : S.slvFlip.add(k); el.classList.toggle('on'); });
-    if ($('#lastslv')) $('#lastslv').onclick = () => { $('#lastslv').innerHTML = '<div class="pencil" style="animation:none;opacity:.55">#/repapniht</div>'; };
+    if ($('#lastslv')) $('#lastslv').onclick = () => { $('#lastslv').innerHTML = '<div class="pencil" style="animation:none;opacity:.55">#/regdel</div>'; };
     const send = async () => {
       const box = $('#slcmd'), v = box.value.trim(); box.value = ''; if (!v) return;
       const k = v.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -2761,9 +2766,63 @@ async function renderSleeves() {
   };
   draw();
 }
+async function renderLedger() {
+  let st, notes;
+  try { st = await rpc('arg_state', {p_token: S.token}); if (st.stage < 4) throw 0; notes = await rpc('arg_notes', {p_token: S.token}); }
+  catch (e) { app.innerHTML = '<div class="panel">Page not found.</div>'; return; }
+  const noteOf = {}; notes.forEach(n => noteOf[n.key] = n);
+  S.ldg = S.ldg || {q: '', t: 'all'};
+  const tiers = [['all', 'All'], ...[...TIERS].map(t => [t, t[0].toUpperCase() + t.slice(1)]), ['player', '★ Players'], ['unverified', 'Unverified']];
+  const pool = () => S.levels.filter(l => !['event', 'eventreward'].includes(l.tier) && (l.rank || ['player', 'unverified', 'uplayer'].includes(l.tier))
+    && (S.ldg.t === 'all' || l.tier === S.ldg.t || (S.ldg.t === 'unverified' && l.tier === 'uplayer') || (S.ldg.t === 'player' && l.tier === 'player'))
+    && matchQ(l, S.ldg.q)).sort((a, b) => cardOrder(a.key) - cardOrder(b.key));
+  const gridHTML = () => { const ls = pool(); return ls.length ? `<div class="grid nomodal" id="ldgrid">${ls.map(l => cardHTML(l)).join('')}</div>` : '<p class="muted">Nothing.</p>'; };
+  const sw = c => `<span class="ldsw" style="background:${esc(c)}"></span>`;
+  const open = key => {
+    const l = S.byKey[key]; if (!l) return; const n = noteOf[key];
+    const who = l.tier === 'player' ? '' : `<p class="muted" style="margin:10px 0 0">${l.author ? 'Created by ' + esc([l.author, ...(l.co_authors || [])].join(', ')) : ''}${l.verifier ? ' · Verified by ' + esc(l.verifier) : ''}</p>`;
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="box" style="max-width:420px"><div style="width:190px;margin:0 auto">${cardHTML(l)}</div>${who}
+      ${n ? `<div class="ldnote">${esc(n.text)}</div>` : ''}
+      ${n && n.colors ? `<div class="ldrow">${n.colors.map(sw).join('')}</div>` : ''}
+      ${n && n.key_table ? `<div class="ldkey">${n.key_table.map(([c, ch]) => `<div>${sw(c)}<b>${esc(ch)}</b></div>`).join('')}</div>` : ''}
+      <div style="text-align:right;margin-top:14px"><button class="btn" id="ldx">Close</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector('#ldx').onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
+  };
+  const bindGrid = () => $('#ldgrid')?.querySelectorAll('.card[data-key]').forEach(c => c.onclick = e => { e.stopPropagation(); open(c.dataset.key); });
+  const draw = (msg, ok) => {
+    app.innerHTML = `<div class="sl-term"><input class="field" id="slcmd" placeholder="_" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" id="slgo">↵</button></div>
+      <div class="sl-reply ${ok ? 'ok' : ''}" id="slreply">${esc(msg || '')}</div>
+      <div class="panel"><div class="row between"><h2 style="margin:0">Ledger</h2><span class="muted">${st.claimed}/${st.slots}</span></div>
+        <div style="margin-top:10px">${searchBox('ldq', S.ldg.q)}</div>
+        <div class="chips">${tiers.map(([v, t]) => `<button class="chip ${S.ldg.t === v ? 'on' : ''}" data-ldt="${v}">${t}</button>`).join('')}</div>
+        <div id="ldwrap" style="margin-top:12px">${gridHTML()}</div></div>
+      ${st.finished ? `<div class="panel" style="text-align:center">${st.place ? `<h2 style="margin:0">You were ${['1st', '2nd', '3rd'][st.place - 1] || st.place + 'th'} of ${st.slots}.</h2><p class="muted">The reward is in your collection.</p>` : `<h2 style="margin:0">You solved it.</h2><p class="muted">All ${st.slots} were already taken.</p>`}</div>` : ''}`;
+    bindGrid();
+    $('#ldq').oninput = e => { S.ldg.q = e.target.value; $('#ldwrap').innerHTML = gridHTML(); bindGrid(); };
+    document.querySelectorAll('[data-ldt]').forEach(b => b.onclick = () => { S.ldg.t = b.dataset.ldt; draw(); });
+    const send = async () => {
+      const box = $('#slcmd'), v = box.value.trim(); box.value = ''; if (!v) return;
+      try {
+        const r = await rpc('arg_submit', {p_token: S.token, p_text: v});
+        if (r.ok) {
+          if (r.finished) { st = await rpc('arg_state', {p_token: S.token}); if (r.place) await loadMyCards(); draw(r.msg, true); return; }
+          st.stage = Math.max(st.stage, r.stage || 0); notes = await rpc('arg_notes', {p_token: S.token});
+          Object.keys(noteOf).forEach(k => delete noteOf[k]); notes.forEach(n => noteOf[n.key] = n);
+          draw('something changed.', true); return;
+        }
+        if (r.msg) { draw(r.msg + (r.wait ? ` (${r.wait}s)` : '')); return; }
+      } catch (e) { draw(e.message); return; }
+      draw(''); $('#slcmd').classList.add('sl-shake');
+    };
+    $('#slgo').onclick = send; $('#slcmd').onkeydown = e => { if (e.key === 'Enter') send(); };
+  };
+  draw();
+}
 async function renderThinpaper() {
   let st; try { st = await rpc('arg_state', {p_token: S.token}); } catch (e) { st = null; }
-  if (!st || st.stage < 4) { app.innerHTML = '<div class="panel">Page not found.</div>'; return; }
+  if (!st || st.stage < 6) { app.innerHTML = '<div class="panel">Page not found.</div>'; return; }
   app.innerHTML = `<div style="min-height:50vh;display:flex;align-items:center;justify-content:center"><div style="transform:scaleX(-1);font:italic 22px/1.5 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#b9b3a3;opacity:.75;text-align:center">nothing stays sealed</div></div>`;
 }
 function renderNews() {
