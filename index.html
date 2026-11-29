@@ -2700,8 +2700,8 @@ const SLEEVE_PAGES = [
   {kind: 'show', names: ['No Cure', 'The Abyss', 'Going Home', 'MIOKII ALWAYS CLEAR', 'Heatwave', 'Gate', 'colon three circles', 'CUBED', 'Thumper'], need: 1},
   // 3: ranks 1, 3, 6, 10, 15, 21, 28, 36 … #?  (answer 45)
   {kind: 'seq', ranks: [1, 3, 6, 10, 15, 21, 28, 36], need: 2},
-  // 4: rarities climb one step per row and column: common uncommon rare / uncommon rare epic / rare epic ?  (answer legendary)
-  {kind: 'show', names: ['Chess', 'Stratus', 'Stroll', 'Bananas', 'GLORINESS', 'Jump For Me', 'My Meat', 'Cloth Of Roses'], blank: true, need: 3},
+  // 4: the verifiers' first letters, left to right: Unnatural, Nange, spec, Electrow, Alya, Luna → UNSEAL
+  {kind: 'show', names: ['Limbotism', 'Stroll', 'Processed Machine', 'Save Me', 'Synetosign Leashed', 'limbo but rarr ig'], pad: 3, need: 3},
   // 5: empty except one sleeve → #/repapniht
   {kind: 'last', need: 4},
 ];
@@ -2723,6 +2723,7 @@ async function renderSleeves() {
       cells = ls.map(l => `<div class="slv">${l ? `<div class="flip3 tapok"><div class="fin"><div class="ff">${cardHTML(l)}</div></div></div>` : ''}</div>`);
       if (p.kind === 'seq') cells.push(`<div class="slv"><div class="pencil" style="font-size:20px">#?</div></div>`);
       else if (p.blank) cells.push(`<div class="slv"><div class="pencil" style="font-size:20px">?</div></div>`);
+      for (let i = 0; i < (p.pad || 0); i++) cells.push('<div class="slv"></div>');
     } else {
       cells = [0, 1, 2, 3, 4, 5, 6, 7].map(() => '<div class="slv"></div>');
       cells.push(`<div class="slv last" id="lastslv"><div class="pencil">?</div></div>`);
