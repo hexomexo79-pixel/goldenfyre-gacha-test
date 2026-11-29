@@ -533,6 +533,23 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
 .binder .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .binder .slv{position:relative;aspect-ratio:5/7;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);padding:4px}
 .binder .slv .card{width:100%;height:100%}
+.argrev{position:fixed;inset:0;z-index:9999;background:rgba(3,3,6,.94);display:flex;align-items:center;justify-content:center;animation:argin .5s ease}
+@keyframes argin{from{opacity:0}to{opacity:1}}
+.argrev.flash::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;animation:argflash .7s ease forwards}
+@keyframes argflash{0%{opacity:.9}100%{opacity:0}}
+.argstage{display:flex;flex-direction:column;align-items:center;gap:18px}
+.argflip{width:min(62vw,240px);aspect-ratio:5/7;perspective:1100px}
+.argflip .argin{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.argflip.on .argin{transform:rotateY(180deg)}
+.argflip .argf,.argflip .argb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.argflip .argb{transform:rotateY(180deg)}
+.argflip .argb .card{width:100%;height:100%;box-shadow:0 0 60px #14b8a688}
+.argflip .gwrap{width:100%}
+.argflip .gwrap .nm{font-size:clamp(14px,4.5vw,20px)}
+.gwrap.wild{animation:gshake .5s infinite steps(1)}.gwrap.wild .gslice{animation-duration:.6s}.gwrap.wild .gslice.g2{animation-duration:.45s}
+.gwrap.calm{animation:none}.gwrap.calm .gslice,.gwrap.calm .gscan,.gwrap.calm .gshift{display:none}.gwrap.calm .gbase{filter:none;transition:filter .6s}
+.argtitle{min-height:34px;font:900 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:8px;color:#5eead4;text-align:center;text-shadow:0 0 18px #14b8a6}
+.argbtns{min-height:44px}
 .ldflipm{align-items:center;justify-content:center}
 .ldflip{width:min(78vw,300px);aspect-ratio:5/7;perspective:1000px;cursor:pointer}
 .ldflip .ldin{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
@@ -1324,7 +1341,7 @@ function renderHome() {
   $('#redeem').onclick = async () => {
     const code = $('#code').value.trim(); if (!code) return;
     try { const r = await rpc('redeem_code', {p_token: S.token, p_code: code}); setState(r.state);
-      if (r.arg) { if (r.place && !r.again) await loadMyCards(); toast(r.again ? 'Already yours.' : r.place ? `You were ${['1st', '2nd', '3rd'][r.place - 1] || r.place + 'th'} of ${r.slots}. Check your collection.` : `You solved it, but all ${r.slots} were already taken.`); renderHome(); return; }
+      if (r.arg) { $('#code').value = ''; if (r.again) { toast('Already yours.'); return; } if (r.place) await loadMyCards(); argReveal(r); return; }
       toast(`+${r.packs} ${r.kind === 'normal' ? '' : r.kind + ' '}pack${r.packs > 1 ? 's' : ''}!`); renderHome(); }
     catch (e) { toast(e.message, true); }
   };
@@ -2775,6 +2792,41 @@ async function renderSleeves() {
     $('#slgo').onclick = send; $('#slcmd').onkeydown = e => { if (e.key === 'Enter') send(); };
   };
   draw();
+}
+// the ending: the glitched card from the news fixes itself into KRYPTOS
+function argReveal(r) {
+  clearInterval(S._gt);
+  const kl = S.byKey['EVENTREWARD_kryptos'];
+  const o = document.createElement('div'); o.className = 'argrev';
+  o.innerHTML = `<div class="argstage"><div class="argflip"><div class="argin"><div class="argf">${glitchCardHTML()}</div><div class="argb">${kl ? cardHTML(kl) : ''}</div></div></div>
+    <div class="argtitle" id="argt"></div><div class="argbtns" id="argbtns"></div></div>`;
+  document.body.appendChild(o);
+  const g = o.querySelector('.gwrap'); g.classList.add('wild');
+  const setName = t => o.querySelectorAll('.gwrap .nm').forEach(e => e.textContent = t);
+  const target = 'KRYPTOS', junk = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#/▓░▒█';
+  const rnd = n => Array.from({length: n}, () => junk[Math.floor(Math.random() * junk.length)]).join('');
+  let fixed = 0, tick = 0;
+  setTimeout(() => {
+    const iv = setInterval(() => {
+      tick++;
+      if (tick % 5 === 0) fixed++;
+      setName(target.slice(0, fixed) + rnd(target.length - fixed));
+      if (fixed >= target.length) {
+        clearInterval(iv); setName(target);
+        g.classList.remove('wild'); g.classList.add('calm');
+        setTimeout(() => { o.classList.add('flash'); o.querySelector('.argflip').classList.add('on'); }, 700);
+        setTimeout(() => {
+          o.querySelector('#argt').textContent = 'KRYPTOS';
+          o.querySelector('#argbtns').innerHTML = r.place ? '<button class="btn primary" id="argclaim">Claim</button>' : '<button class="btn" id="argclaim">…</button>';
+          o.querySelector('#argclaim').onclick = () => {
+            o.querySelector('#argt').style.letterSpacing = '1px'; o.querySelector('#argt').innerHTML = r.place ? `You're ${['1st', '2nd', '3rd'][r.place - 1] || r.place + 'th'} of ${r.slots || 3}.` : `All ${r.slots || 3} were already taken.`;
+            o.querySelector('#argbtns').innerHTML = '<button class="btn" id="argclose">Close</button>';
+            o.querySelector('#argclose').onclick = () => { o.remove(); renderHome(); };
+          };
+        }, 1700);
+      }
+    }, 70);
+  }, 1400);
 }
 async function renderThinpaper() {
   let st; try { st = await rpc('arg_state', {p_token: S.token}); } catch (e) { st = null; }
