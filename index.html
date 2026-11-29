@@ -510,17 +510,20 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
 .orow.spare{border-color:#2f6b3c;background:#17332055}
 .sparetag{font-size:11px;font-weight:800;color:#6ee08c}
 /* ---------- secret: glitched card + binder (#/sleeves) ---------- */
-.gcard{position:relative;width:150px;aspect-ratio:5/7;border-radius:11px;overflow:hidden;flex:none;background:#111;border:2px solid #3a3a44;animation:gshake 4s infinite steps(1)}
-.gcard .gart{position:absolute;inset:9px 9px 34% 9px;border-radius:6px;background:repeating-linear-gradient(0deg,#1d1d24 0 3px,#15151b 3px 6px);overflow:hidden}
-.gcard .gart::before,.gcard .gart::after{content:"";position:absolute;left:0;right:0;height:13px}
-.gcard .gart::before{top:30%;background:#ff2d55aa;animation:gbar 2.3s infinite steps(2)}
-.gcard .gart::after{top:62%;background:#30d5c8aa;animation:gbar 1.7s infinite steps(3) reverse}
-.gcard .gtxt{position:absolute;left:10px;right:10px;bottom:16px;font:700 16px/1.2 ui-monospace,Menlo,monospace;letter-spacing:1px}
-.gcard .gtag{position:absolute;top:11px;right:11px;font:700 9px ui-monospace,monospace;background:#ececf1;color:#000;padding:1px 5px;border-radius:4px}
-.gcard .gshift{position:absolute;bottom:4px;right:8px;font:10px ui-monospace,monospace;color:#666;animation:gflick 3s infinite steps(1)}
-@keyframes gbar{0%{transform:translateX(-30%)}50%{transform:translateX(20%)}100%{transform:translateX(-10%)}}
+.gwrap{position:relative;width:170px;flex:none;animation:gshake 3.7s infinite steps(1)}
+.gwrap .card{pointer-events:none}
+.gwrap .gbase{filter:brightness(.62) contrast(1.35) saturate(.55)}
+.gwrap .gslice{position:absolute;inset:0;filter:brightness(.8) contrast(1.6) hue-rotate(140deg) saturate(2);mix-blend-mode:screen;opacity:.75;animation:gslice 2.9s infinite steps(1)}
+.gwrap .gslice.g2{filter:brightness(.7) contrast(1.6) hue-rotate(-60deg) saturate(2.5);animation:gslice2 2.3s infinite steps(1)}
+.gwrap .gscan{position:absolute;inset:0;border-radius:11px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.38) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+.gwrap .gscan::after{content:"";position:absolute;left:0;right:0;height:18%;top:-20%;background:linear-gradient(transparent,rgba(255,255,255,.07),transparent);animation:groll 5s linear infinite}
+.gwrap .gshift{position:absolute;bottom:-16px;right:4px;font:10px ui-monospace,monospace;color:#777;animation:gflick 3s infinite steps(1)}
+.gwrap .nm,.gwrap .vb{font-family:ui-monospace,Menlo,monospace!important;letter-spacing:1px}
+@keyframes gslice{0%,100%{clip-path:inset(100% 0 0 0);transform:none}8%{clip-path:inset(12% 0 70% 0);transform:translateX(-7px)}11%{clip-path:inset(55% 0 30% 0);transform:translateX(6px)}14%{clip-path:inset(100% 0 0 0)}52%{clip-path:inset(78% 0 8% 0);transform:translateX(-4px)}55%{clip-path:inset(100% 0 0 0)}}
+@keyframes gslice2{0%,100%{clip-path:inset(100% 0 0 0);transform:none}20%{clip-path:inset(35% 0 48% 0);transform:translateX(5px)}23%{clip-path:inset(4% 0 86% 0);transform:translateX(-8px)}26%{clip-path:inset(100% 0 0 0)}71%{clip-path:inset(62% 0 22% 0);transform:translateX(3px)}74%{clip-path:inset(100% 0 0 0)}}
+@keyframes groll{to{top:110%}}
 @keyframes gflick{0%,88%{opacity:0}90%,94%{opacity:1}96%{opacity:0}98%{opacity:1}}
-@keyframes gshake{0%,92%{transform:none;filter:none}93%{transform:translate(2px,-1px);filter:hue-rotate(90deg)}95%{transform:translate(-2px,1px)}97%{transform:none;filter:invert(1)}98%{filter:none}}
+@keyframes gshake{0%,90%{transform:none;filter:none}91%{transform:translate(2px,-1px) skewX(-2deg)}93%{transform:translate(-2px,1px);filter:invert(1) hue-rotate(180deg)}94%{filter:none;transform:none}97%{transform:translateX(3px)}98%{transform:none}}
 .sl-term{display:flex;gap:8px;max-width:720px;margin:0 auto 6px}.sl-term input{flex:1;font-family:ui-monospace,Menlo,monospace}
 .sl-reply{max-width:720px;margin:0 auto 12px;min-height:20px;font:13px ui-monospace,Menlo,monospace;color:var(--muted)}.sl-reply.ok{color:#9be7a0}
 .sl-shake{animation:slsh .35s}@keyframes slsh{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
@@ -765,7 +768,7 @@ const evOptGroups = (rewards) => { const evs = [...new Set(S.levels.filter(l => 
     const lvl = lv.filter(l => l.info?.kind !== 'player').sort((a, b) => evRank(a) - evRank(b)), cr = lv.filter(l => l.info?.kind === 'player').sort((a, b) => TIERS.indexOf(a.info?.rarity) - TIERS.indexOf(b.info?.rarity));
     const rw = rewards ? S.levels.filter(l => l.tier === 'eventreward' && l.info?.event === id) : [];
     return `<optgroup label="◆ Event levels (${esc(id)})">${lvl.map(o).join('')}</optgroup>${cr.length ? `<optgroup label="◆ Event creators (${esc(id)})">${cr.map(o).join('')}</optgroup>` : ''}${rw.length ? `<optgroup label="◆ Event rewards (${esc(id)})">${rw.map(l => `<option value="${esc(l.key)}">${esc(l.name)}</option>`).join('')}</optgroup>` : ''}`; }).join(''); };
-const REWARD_SHARE = {easy: 0.10, normal: 0.15, hard: 0.20, harder: 0.25, insane: 0.30, demon: 0.40};   // demon = the #1 card
+const REWARD_SHARE = {easy: 0.10, normal: 0.15, hard: 0.20, harder: 0.25, insane: 0.30, demon: 0.40, kryptos: 0};   // demon = the #1 card
 const rewardShare = l => REWARD_SHARE[l.info?.face] ?? 0.10;
 function scoreInfo(own, claimed = [], cclaimed = []) {
   const byTier = {}; let base = 0, holoBonus = 0, uniq = 0, holos = 0, goldens = 0, goldBonus = 0;
@@ -929,7 +932,7 @@ function cardHTML(l, o = {}) {
     ${o.mini ? '' : `<div class="codds">${cardOdds(l, o)}</div>`}
     <div class="nm">${esc(l.name)}</div>
     <div class="meta">${l.tier === 'event' || l.tier === 'eventreward' ? esc(l.info?.desc || '') : l.tier === 'uplayer' ? '<b class="abil">✦ ???</b> · Who is this?' : l.tier === 'player' ? `Beat ${pInfo(l).beaten.length} · Verified ${pInfo(l).verified.length}` : `${l.tier === 'unverified' ? (ABILITIES[l.key] ? `<b class="abil">✦ ${esc(ABILITIES[l.key].name)}</b> · ${esc(ABILITIES[l.key].desc)}` : 'Not verified yet') : `Verified by ${esc(l.verifier || '?')}`}<br>By ${esc(creatorsOf(l).join(', ') || '?')}`}</div>
-    <div class="pts">${l.tier === 'event' && l.info?.kind === 'player' ? (o.golden ? '★ boosts +200%' : o.holo ? '★ boosts +100%' : '★ boosts +50%') : l.tier === 'event' ? fmtS(l.points * evMult(l, o)) + ' ★' + (o.golden ? ' ★' : o.holo ? ' ✦' : '') : l.tier === 'eventreward' ? fmt(l.points) + ' + ' + Math.round(rewardShare(l) * 100) + '% of best' : l.tier === 'uplayer' ? fmt(RULES.uplayerPts) : l.tier === 'player' ? (o.golden ? `★ boosts ×${RULES.playerGoldMult}` : o.holo ? '★ boosts ×2' : '★ boosts levels') : l.tier === 'unverified' ? '= your best card' : fmt(l.points * lvMult(o)) + ' pts' + (o.golden ? ' ★' : o.holo ? ' ✦' : '')}</div>
+    <div class="pts">${l.tier === 'event' && l.info?.kind === 'player' ? (o.golden ? '★ boosts +200%' : o.holo ? '★ boosts +100%' : '★ boosts +50%') : l.tier === 'event' ? fmtS(l.points * evMult(l, o)) + ' ★' + (o.golden ? ' ★' : o.holo ? ' ✦' : '') : l.tier === 'eventreward' ? fmt(l.points) + (rewardShare(l) ? ' + ' + Math.round(rewardShare(l) * 100) + '% of best' : ' pts') : l.tier === 'uplayer' ? fmt(RULES.uplayerPts) : l.tier === 'player' ? (o.golden ? `★ boosts ×${RULES.playerGoldMult}` : o.holo ? '★ boosts ×2' : '★ boosts levels') : l.tier === 'unverified' ? '= your best card' : fmt(l.points * lvMult(o)) + ' pts' + (o.golden ? ' ★' : o.holo ? ' ✦' : '')}</div>
     ${o.golden ? '<div class="holotag goldtag">★ GOLDEN</div>' : o.holo && l.tier !== 'unverified' ? '<div class="holotag">✦ HOLO</div>' : ''}
   </div>`;
 }
@@ -2672,12 +2675,15 @@ const GUIDE = [
 // The answers are only checked on the server (arg_submit). Nothing here gives them away on its own.
 const GLITCH_TXT = '#/vohhyhv';
 function glitchCardHTML() {
-  return `<div class="gcard"><div class="gtag">???</div><div class="gart"></div><div class="gtxt" id="gtxt">${GLITCH_TXT}</div><div class="gshift">−3</div></div>`;
+  const fake = {key: '__sealed', name: GLITCH_TXT, tier: 'unverified', author: '▓▓▓▓', verifier: '???', co_authors: [], info: {}, image: null, points: 0};
+  const c = cardHTML(fake).replace(/1 in [^<]* cards/g, '▓▓ ░░ ▓▓▓').replace(/= your best card/g, '▓▒░ ▓▓▓▓ ░▒▓');
+  return `<div class="gwrap"><div class="gbase">${c}</div><div class="gslice" aria-hidden="true">${c}</div><div class="gslice g2" aria-hidden="true">${c}</div><div class="gscan"></div><div class="gshift">−3</div></div>`;
 }
 function glitchTick() {
   clearInterval(S._gt); const junk = '##▓░▒█▚▞▌▐';
-  S._gt = setInterval(() => { const g = $('#gtxt'); if (!g) { clearInterval(S._gt); return; }
-    if (Math.random() < .25) { g.textContent = GLITCH_TXT.split('').map((c, i) => i > 1 && Math.random() < .5 ? junk[i] : c).join(''); setTimeout(() => { if ($('#gtxt')) $('#gtxt').textContent = GLITCH_TXT; }, 120); } }, 700);
+  S._gt = setInterval(() => { const els = document.querySelectorAll('.gwrap .nm'); if (!els.length) { clearInterval(S._gt); return; }
+    if (Math.random() < .3) { const t = GLITCH_TXT.split('').map((c, i) => i > 1 && Math.random() < .5 ? junk[i] : c).join('');
+      els.forEach(e => e.textContent = t); setTimeout(() => els.forEach(e => e.textContent = GLITCH_TXT), 110); } }, 650);
 }
 const SLEEVE_PAGES = [
   {cards: ['BRIGHTNESS', 'rare animal', 'EGG NEVER CLEAR RE', 'Aurora', 'Kinetic Disorption', 'Sakupenhouse', 'Every End Leashed', 'Alti Adventures', 'Limbotism'],
