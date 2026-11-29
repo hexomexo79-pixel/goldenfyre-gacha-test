@@ -2692,45 +2692,54 @@ function glitchTick() {
       els.forEach(e => e.textContent = t); setTimeout(() => els.forEach(e => e.textContent = GLITCH_TXT), 110); } }, 650);
 }
 const SLEEVE_PAGES = [
-  // page 1: each card hides one letter on its back. Put the cards in list order (by rank) to read them.
-  {cards: ['Aurora', 'Goldenfyre Challenge', 'LARP', 'Petal', 'Sakupenhouse', 'Paparazzi', 'Octane', 'Budgetscapes', 'Octagon Force'],
-   backs: ['S', 'R', 'L', 'A', 'B', 'A', 'E', 'E', 'K'], note: 'filed out of order.'},
-  // page 2: card backs in Atbash, read left to right
-  {sealed: true, cards: ['Planum Astrale', 'Heatwave', 'PolarBear', 'CUBED', 'Only You', 'The Golden'],
-   backs: ['GSV', 'OZHG', 'HOVVEV', 'RH', 'MLG', 'VNKGB'], pencil: {7: 'A = Z\nB = Y\n…'}, note: ''},
-  {sealed: true, cards: ['The Abyss', 'Octane', 'Petal', 'Stroll', 'Deep End', 'Chess', 'Thumper', 'Runaway'], backs: [], last: true, note: ''},
+  // 1: tap to flip. Each back has a letter; in list order (by rank) they spell BREAKSEAL. Letters follow the cards' current ranks.
+  {kind: 'flip', names: ['Aurora', 'Goldenfyre Challenge', 'LARP', 'Petal', 'Sakupenhouse', 'Paparazzi', 'Octane', 'Budgetscapes', 'Octagon Force'], word: 'BREAKSEAL'},
+  // 2: every rank is prime except one (#51). Tap it.
+  {kind: 'odd', ranks: [29, 7, 61, 51, 13, 43, 3, 37, 19], need: 1},
+  // 3: ranks are 1, 3, 6, 10, 15, 21, 28, 36 … the next one (#45) goes in the box
+  {kind: 'seq', ranks: [1, 3, 6, 10, 15, 21, 28, 36], need: 2},
+  // 4: empty except one sleeve
+  {kind: 'last', need: 3},
 ];
-async function renderThinpaper() {
-  let st; try { st = await rpc('arg_state', {p_token: S.token}); } catch (e) { st = null; }
-  if (!st || st.stage < 1) { app.innerHTML = '<div class="panel">Page not found.</div>'; return; }
-  app.innerHTML = `<div style="min-height:50vh;display:flex;align-items:center;justify-content:center"><div style="transform:scaleX(-1);font:italic 22px/1.5 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#b9b3a3;opacity:.75;text-align:center">nothing stays sealed</div></div>`;
-}
 async function renderSleeves() {
   let st;
   try { st = await rpc('arg_state', {p_token: S.token}); } catch (e) { app.innerHTML = '<div class="panel">Page not found.</div>'; return; }
-  S.slv = S.slv || {page: 0};
-  const byName = n => S.levels.find(l => l.name === n);
+  S.slv = S.slv || {page: 0}; S.slvFlip = S.slvFlip || new Set();
+  const byName = n => S.levels.find(l => l.name === n), byRank = r => S.levels.find(l => l.rank === r);
   const draw = (msg, ok) => {
-    const p = SLEEVE_PAGES[S.slv.page], locked = p.sealed && st.stage < 1;
-    const slot = i => {
-      if (p.cards && p.cards[i]) { const l = byName(p.cards[i]), k = S.slv.page + ':' + i;
-        return `<div class="slv"><div class="flip3 ${S.slvFlip?.has(k) ? 'on' : ''}" data-fk="${k}"><div class="fin"><div class="ff">${l ? cardHTML(l) : ''}</div><div class="fb">${esc(p.backs?.[i] || '')}</div></div></div></div>`; }
-      if (p.last && i === 8) return `<div class="slv last" id="lastslv"><div class="pencil">?</div></div>`;
-      return `<div class="slv"><div class="pencil">${esc(p.pencil?.[i] || '')}</div></div>`;
-    };
-    const done = st.finished ? `<div class="panel" style="max-width:720px;margin:14px auto 0;text-align:center">${st.place ? `<h2 style="margin:0">You were ${['1st', '2nd', '3rd'][st.place - 1] || st.place + 'th'} of ${st.slots}.</h2><p class="muted">The reward is in your collection.</p>` : `<h2 style="margin:0">You solved it.</h2><p class="muted">All ${st.slots} rewards were already taken.</p>`}</div>` : '';
+    S.slv.page = Math.min(S.slv.page, SLEEVE_PAGES.length - 1);
+    const p = SLEEVE_PAGES[S.slv.page], locked = p.need && st.stage < p.need;
+    let cells = [];
+    if (p.kind === 'flip') {
+      const ls = p.names.map(byName), order = ls.filter(Boolean).slice().sort((a, b) => (a.rank || 999) - (b.rank || 999));
+      cells = ls.map((l, i) => { const k = 'f' + i, letter = l ? p.word[order.indexOf(l)] || '' : '';
+        return `<div class="slv"><div class="flip3 ${S.slvFlip.has(k) ? 'on' : ''}" data-fk="${k}"><div class="fin"><div class="ff">${l ? cardHTML(l) : ''}</div><div class="fb">${letter}</div></div></div></div>`; });
+    } else if (p.kind === 'odd') {
+      cells = p.ranks.map(r => { const l = byRank(r); return `<div class="slv">${l ? `<div class="flip3" data-tap="${esc(l.key)}"><div class="fin"><div class="ff">${cardHTML(l)}</div></div></div>` : ''}</div>`; });
+    } else if (p.kind === 'seq') {
+      cells = p.ranks.map(r => { const l = byRank(r); return `<div class="slv">${l ? `<div class="flip3" style="cursor:default"><div class="fin"><div class="ff">${cardHTML(l)}</div></div></div>` : ''}</div>`; });
+      cells.push(`<div class="slv"><div class="pencil">?</div></div>`);
+    } else {
+      cells = [0, 1, 2, 3, 4, 5, 6, 7].map(() => '<div class="slv"></div>');
+      cells.push(`<div class="slv last" id="lastslv"><div class="pencil">?</div></div>`);
+    }
+    const done = st.finished ? `<div class="panel" style="max-width:720px;margin:14px auto 0;text-align:center">${st.place ? `<h2 style="margin:0">You were ${['1st', '2nd', '3rd'][st.place - 1] || st.place + 'th'} of ${st.slots}.</h2><p class="muted">The reward is in your collection.</p>` : `<h2 style="margin:0">You solved it.</h2><p class="muted">All ${st.slots} were already taken.</p>`}</div>` : '';
     app.innerHTML = `<div class="sl-term"><input class="field" id="slcmd" placeholder="_" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" id="slgo">↵</button></div>
       <div class="sl-reply ${ok ? 'ok' : ''}" id="slreply">${esc(msg || '')}</div>
       <div class="binder"><div class="rings"><i></i><i></i><i></i></div>
         <div class="bhead"><span>page ${S.slv.page + 1}</span><span>${st.claimed}/${st.slots}</span></div>
-        <div style="position:relative"><div class="bgrid" style="visibility:${locked ? 'hidden' : 'visible'}">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(slot).join('')}</div>${locked ? '<div class="bseal">SEALED</div>' : ''}</div>
-        <div class="bnote">${locked ? '' : esc(p.note || '')}</div>
+        <div style="position:relative"><div class="bgrid" style="visibility:${locked ? 'hidden' : 'visible'}">${cells.join('')}</div>${locked ? '<div class="bseal">SEALED</div>' : ''}</div>
         <div class="bnav"><button id="slprev" ${S.slv.page ? '' : 'disabled'}>← back</button><button id="slnext" ${S.slv.page < SLEEVE_PAGES.length - 1 ? '' : 'disabled'}>next →</button></div>
       </div>${done}`;
     $('#slprev').onclick = () => { S.slv.page--; draw(); };
     $('#slnext').onclick = () => { S.slv.page++; draw(); };
-    S.slvFlip = S.slvFlip || new Set();
     app.querySelectorAll('[data-fk]').forEach(el => el.onclick = () => { const k = el.dataset.fk; S.slvFlip.has(k) ? S.slvFlip.delete(k) : S.slvFlip.add(k); el.classList.toggle('on'); });
+    app.querySelectorAll('[data-tap]').forEach(el => el.onclick = async () => {
+      try { const r = await rpc('arg_tap', {p_token: S.token, p_key: el.dataset.tap});
+        if (r.ok) { st.stage = Math.max(st.stage, r.stage || 0); S.slv.page = 2; draw(r.msg, true); }
+        else { el.classList.add('sl-shake'); setTimeout(() => el.classList.remove('sl-shake'), 400); $('#slreply').textContent = r.msg ? r.msg + (r.wait ? ` (${r.wait}s)` : '') : ''; $('#slreply').className = 'sl-reply'; }
+      } catch (e) { draw(e.message); }
+    });
     if ($('#lastslv')) $('#lastslv').onclick = () => { $('#lastslv').innerHTML = '<div class="pencil" style="animation:none;opacity:.55">#/repapniht</div>'; };
     const send = async () => {
       const box = $('#slcmd'), v = box.value.trim(); box.value = ''; if (!v) return;
@@ -2738,8 +2747,12 @@ async function renderSleeves() {
       const jokes = {help: 'no.', hint: 'read.', hello: '…', hi: '…', goldenfyre: 'not here.', syne: 'who?', open: 'open what?', sleeves: 'yes.'};
       try {
         const r = await rpc('arg_submit', {p_token: S.token, p_text: v});
-        if (r.ok) { st.stage = Math.max(st.stage, r.stage || 0); if (r.finished) { st.finished = true; st.place = r.place; st = await rpc('arg_state', {p_token: S.token}); if (r.place) await loadMyCards(); }
-          if (r.stage === 1 && S.slv.page === 0 && !r.finished) S.slv.page = 1; draw(r.msg, true); return; }
+        if (r.ok) {
+          const before = st.stage; st.stage = Math.max(st.stage, r.stage || 0);
+          if (r.finished) { st = await rpc('arg_state', {p_token: S.token}); if (r.place) await loadMyCards(); }
+          else if (st.stage > before) S.slv.page = Math.min(st.stage, SLEEVE_PAGES.length - 1);
+          draw(r.msg, true); return;
+        }
         if (r.msg) { draw(r.msg); return; }
       } catch (e) { draw(e.message); return; }
       if (jokes[k]) { draw(jokes[k]); return; }
@@ -2748,6 +2761,44 @@ async function renderSleeves() {
     $('#slgo').onclick = send; $('#slcmd').onkeydown = e => { if (e.key === 'Enter') send(); };
   };
   draw();
+}
+async function renderThinpaper() {
+  let st; try { st = await rpc('arg_state', {p_token: S.token}); } catch (e) { st = null; }
+  if (!st || st.stage < 3) { app.innerHTML = '<div class="panel">Page not found.</div>'; return; }
+  const phrase = () => { clearInterval(S._tpT); app.innerHTML = `<div style="min-height:50vh;display:flex;align-items:center;justify-content:center"><div style="transform:scaleX(-1);font:italic 22px/1.5 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#b9b3a3;opacity:.75;text-align:center">nothing stays sealed</div></div>`; };
+  if (st.stage >= 4) { phrase(); return; }
+  const names = S.levels.filter(l => l.rank).map(l => `<option value="${esc(l.name)}">`).join('');
+  let left = 0, score = 0, target = st.game_target;
+  const intro = msg => {
+    clearInterval(S._tpT);
+    app.innerHTML = `<div class="panel" style="max-width:560px;margin:0 auto;text-align:center">
+      <p class="muted" style="margin:0 0 4px">${st.game_secs} seconds. Name the hardest.</p>
+      ${msg ? `<p style="margin:8px 0;font-size:20px;font-weight:800">${esc(msg)}</p>` : ''}
+      <button class="btn primary" id="tpgo" style="margin-top:8px">${msg ? 'Again' : 'Start'}</button></div>`;
+    $('#tpgo').onclick = start;
+  };
+  const play = (r, flash) => {
+    if (r.passed) { phrase(); return; }
+    if (r.over) { intro(`${r.score}/${r.target}`); return; }
+    score = r.score; left = r.left; target = r.target;
+    app.innerHTML = `<div class="panel" style="max-width:560px;margin:0 auto">
+      <div class="row between"><b id="tpleft">${left}s</b><b>${score}/${target}</b></div>
+      <h2 style="margin:16px 0 10px">${esc(r.q)}</h2>
+      <div class="row"><input class="field" id="tpa" list="tplv" autocomplete="off" style="flex:1;min-width:0"><button class="btn primary" id="tpok">↵</button></div>
+      <datalist id="tplv">${names}</datalist>
+      <div class="muted" id="tpflash" style="min-height:20px;margin-top:8px;font-size:13px">${flash || ''}</div></div>`;
+    const box = $('#tpa'); box.focus();
+    const answer = async () => { const v = box.value.trim(); if (!v) return; $('#tpok').disabled = true;
+      try { const n = await rpc('arg_game', {p_token: S.token, p_answer: v}); play(n, n.right ? '✓' : n.was ? '✗ ' + esc(n.was) : ''); } catch (e) { intro(e.message); } };
+    $('#tpok').onclick = answer; box.onkeydown = e => { if (e.key === 'Enter') answer(); };
+  };
+  const start = async () => {
+    try { const r = await rpc('arg_game', {p_token: S.token}); play(r);
+      clearInterval(S._tpT); S._tpT = setInterval(() => { const el = $('#tpleft'); if (!el) { clearInterval(S._tpT); return; } left--; el.textContent = Math.max(left, 0) + 's';
+        if (left <= 0) { clearInterval(S._tpT); intro(`${score}/${target}`); } }, 1000);
+    } catch (e) { intro(e.message); }
+  };
+  intro();
 }
 function renderNews() {
   const guide = GUIDE.filter(g => !g.flag || S.me?.[g.flag]);
