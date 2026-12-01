@@ -855,7 +855,7 @@ function creatorStatus(c, own, claimed = []) {
           holoHave, holoDone: holoHave === n, holoClaimed: claimed.includes('✦' + c.key)};
 }
 // Stars are shown as 1/50 of the stored number with 2 decimals (640 -> 12.80) so they never look like main-game points
-const evMult = (l, o) => o?.golden ? (l.info?.kind === 'player' ? 4 : 10) : o?.holo ? (l.info?.kind === 'player' ? 2 : 3) : 1;   // levels: holo 3x, golden 10x; creators: holo 2x, golden 4x
+const evMult = (l, o) => o?.golden ? (l.info?.kind === 'player' ? 4 : 8) : o?.holo ? (l.info?.kind === 'player' ? 2 : 3) : 1;   // levels: holo 3x, golden 8x; creators: holo 2x, golden 4x
 const fmtS = n => (n / 50).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
 const bestCardVal = () => { let b = 0; for (const [k, o] of Object.entries(ownership(S.myCards))) { const l = S.byKey[k]; if (l && TIERS.includes(l.tier)) b = Math.max(b, l.points * lvMult(o)); } return b; };
 // admin dropdowns: event cards grouped (current event first)
@@ -959,14 +959,14 @@ function oddsCtx() {
 }
 function cardOdds(l, o = {}) {   // chance per card shown (each option in a pack rolls on its own)
   if (!S.me) return '';
-  const X = oddsCtx(), n = S.me.cards_per_pack || 3, hc = (S.odds && S.odds.holo_chance) ?? 0.1, gc = S.me.golden_chance ?? 0.01;
+  const X = oddsCtx(), n = S.me.cards_per_pack || 3, hc = (S.odds && S.odds.holo_chance) ?? 1 / 12, gc = S.me.golden_chance ?? 0.01;
   const one = p => '1 in ' + shortN(1 / p) + ' cards';
   if (l.tier === 'uplayer') return unvOwner(l.key) ? 'Found' : '';
   if (l.tier === 'eventreward') return 'Event reward';
-  if (l.tier === 'event') { const ev = S.levels.filter(x => x.tier === 'event' && x.info?.event === l.info?.event && (x.info?.kind === 'player') === (l.info?.kind === 'player')), EW = {apex: 0.7, mythic: 2.5, legendary: 7, epic: 20, rare: 40, uncommon: 60, common: 80};
+  if (l.tier === 'event') { const ev = S.levels.filter(x => x.tier === 'event' && x.info?.event === l.info?.event && (x.info?.kind === 'player') === (l.info?.kind === 'player')), EW = {apex: 0.3, mythic: 1, legendary: 3, epic: 9, rare: 22, uncommon: 45, common: 80};
     const tot = ev.reduce((s, x) => s + (EW[x.info?.rarity] || 80), 0), each = (EW[l.info?.rarity] || 80) / tot, hc2 = (S.odds && S.odds.holo_chance) ?? 0.1;
     if (o.golden) { if (goldOwner(l.key)) return '★ 1 of 1 · already found'; const left = ev.filter(x => !goldOwner(x.key)), wl = left.reduce((s, x) => s + (EW[x.info?.rarity] || 80), 0), fl = S.me.golden_floor ?? 0.5;
-      return wl ? '★ 1 in ' + shortN(1 / ((S.me.golden_chance ?? 0.01) * (fl + (1 - fl) * wl / tot) * (EW[l.info?.rarity] || 80) / wl / 3)) + ' cards' : ''; }
+      return wl ? '★ 1 in ' + shortN(1 / ((S.me.golden_chance ?? 0.01) * 1.5 * (fl + (1 - fl) * wl / tot) * (EW[l.info?.rarity] || 80) / wl / 3)) + ' cards' : ''; }
     return (o.holo ? '✦ ' : '') + '1 in ' + shortN(1 / (each * (o.holo ? hc2 : 1))) + ' cards'; }
   if (l.tier === 'unverified') { const left = S.levels.filter(x => x.tier === 'unverified' && !unvOwner(x.key)).length;
     return unvOwner(l.key) ? 'Found' : left ? one((1 - (1 - ((S.odds && S.odds.unverified_chance) ?? 1 / 900)) ** (1 / n)) / left) : ''; }
@@ -2995,7 +2995,7 @@ function evInfo(owned, claims) {   // owned: [[key, holo, n, golden]] rows. Retu
   for (const [k, h, , g] of owned) { const l = S.byKey[k]; if (!l || l.info?.event !== ev) continue;
     if (l.tier === 'event') { n++; has.add(k); if (h || g) holos++; if (g) goldens++;
       if (l.info?.kind === 'player') { creators++; crBoost += evCreatorBoost(l, om, g ? 4 : h ? 2 : 1); }
-      else { cards += l.points; if (g) gold += l.points * 9; else if (h) holo += l.points * 2; } }
+      else { cards += l.points; if (g) gold += l.points * 7; else if (h) holo += l.points * 2; } }
     if (l.tier === 'eventreward') rewards++; }
   const boost = 0;   // reward cards no longer add Stars
   const hset = new Set(owned.filter(r => r[1]).map(r => r[0]));
@@ -3033,7 +3033,7 @@ function evChips(redraw, list, cp) {
     <div class="chips">${chip('r','all','Every rarity')}${rar.map(t => chip('r', t, t[0].toUpperCase() + t.slice(1))).join('')}</div>`;
 }
 function evOddsHTML(cards, crs = []) {
-  const EW = {apex: 0.7, mythic: 2.5, legendary: 7, epic: 20, rare: 40, uncommon: 60, common: 80}, hc = S.odds?.holo_chance ?? 0.1;
+  const EW = {apex: 0.3, mythic: 1, legendary: 3, epic: 9, rare: 22, uncommon: 45, common: 80}, hc = S.odds?.holo_chance ?? 1 / 12;
   const tbl = (cards, head) => { const tot = cards.reduce((s, l) => s + (EW[l.info?.rarity] || 80), 0); if (!tot) return '';
   const one = x => x >= 1 ? '1 in 1' : '1 in ' + fmt(Math.round(1 / x));
   const rows = TIERS.map(t => { const lv = cards.filter(l => l.info?.rarity === t); if (!lv.length) return '';
@@ -3042,7 +3042,7 @@ function evOddsHTML(cards, crs = []) {
       <td style="text-align:right">${(q * 100).toFixed(q < .01 ? 2 : 1)}%</td><td style="text-align:right">${pack >= .5 ? Math.round(pack * 100) + '% of packs' : one(pack)}</td><td style="text-align:right">${one(lp)}</td><td style="text-align:right">${one(lp * hc)}</td></tr>`; }).join('');
     return `${head ? `<b style="display:block;margin-top:14px">${head}</b>` : ''}<div style="overflow-x:auto"><table class="scoretbl" style="margin-top:10px"><thead><tr class="muted" style="font-size:12px"><td>Rarity</td><td style="text-align:right">Per option</td><td style="text-align:right">In a pack</td><td style="text-align:right">A specific card</td><td style="text-align:right">That card in holo</td></tr></thead>
     <tbody>${rows}</tbody></table></div>`; };
-  const gc = S.me.golden_chance ?? 0.01, fl = S.me.golden_floor ?? 0.5;
+  const gc = (S.me.golden_chance ?? 0.01) * 1.5, fl = S.me.golden_floor ?? 0.5;   // event goldens: 1.5x
   const gtbl = list => {   // goldens: chance a pack has one, and per rarity how many are left and the chance for a specific one
     const tot = list.reduce((s, l) => s + (EW[l.info?.rarity] || 80), 0); if (!tot) return '';
     const left = list.filter(l => !goldOwner(l.key)), wl = left.reduce((s, l) => s + (EW[l.info?.rarity] || 80), 0);
@@ -3236,7 +3236,7 @@ async function renderEvent(page = 'packs') {
   <details class="panel odds"><summary><b>Where your Stars come from</b></summary><table class="scoretbl" style="margin-top:10px"><tbody>
     <tr><td><b>Event levels</b></td><td class="muted">${mi.n - mi.creators}/${lvC.length} levels · each counts once</td><td style="text-align:right">${fmtS(mi.cards)}</td></tr>
     <tr><td><b>✦ Holo bonus</b></td><td class="muted">holo levels count 3×</td><td style="text-align:right">+${fmtS(mi.holo)}</td></tr>
-    ${mi.gold ? `<tr><td><b>★ Golden bonus</b></td><td class="muted">golden levels count 10×</td><td style="text-align:right">+${fmtS(mi.gold)}</td></tr>` : ''}
+    ${mi.gold ? `<tr><td><b>★ Golden bonus</b></td><td class="muted">golden levels count 8×</td><td style="text-align:right">+${fmtS(mi.gold)}</td></tr>` : ''}
     <tr><td><b>★ Creator boosts</b></td><td class="muted">${mi.creators} creator${mi.creators === 1 ? '' : 's'} · +${fmtS(CREATOR_BASE)} each, plus +50% of their levels you own (holo ×2, golden ×4)</td><td style="text-align:right">+${fmtS(mi.crBoost)}</td></tr>
     <tr><td><b>Set bonuses</b></td><td class="muted">${mi.sets} set${mi.sets === 1 ? '' : 's'} done</td><td style="text-align:right">+${fmtS(mi.setBonus)}</td></tr>
     <tr><td><b>✦ Holo set bonuses</b></td><td class="muted">${mi.holoSets} set${mi.holoSets === 1 ? '' : 's'} done in holo</td><td style="text-align:right">+${fmtS(mi.holoSetBonus)}</td></tr>
