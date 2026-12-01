@@ -3085,7 +3085,7 @@ const FACES = {"easy": "data:image/webp;base64,UklGRo4bAABXRUJQVlA4WAoAAAAQAAAAn
 function evScoreOf(owned) { return evInfo(owned).total; }
 const myOwnedRows = () => { const o = ownership(S.myCards); return Object.entries(o).map(([k, x]) => [k, !!x.holo, x.count, !!x.golden]); };
 const evRewardText = (r, i) => {
-  const timers = 'lowers event timers by 1 min';
+  const timers = 'lowers event timers by 30 sec';
   return [r.card && `<b>${esc(S.byKey[r.card]?.name || 'reward')} card</b>`, timers, r.packs && `${r.packs} pack${r.packs > 1 ? 's' : ''}`, r.holo_packs && `${r.holo_packs} holo pack${r.holo_packs > 1 ? 's' : ''}`,
   r.player_packs && `${r.player_packs} player pack${r.player_packs > 1 ? 's' : ''}`].filter(Boolean).join(' + '); };
 async function renderEvent(page = 'packs') {
@@ -3218,7 +3218,7 @@ async function renderEvent(page = 'packs') {
       return `<div class="evstep" data-rcard="${esc(e.top_card)}" style="cursor:pointer;border-color:#ef444488;box-shadow:0 0 14px #ef444433"><div style="width:58px;flex:none">${cardHTML(tc, {mini: true, missing: !ownership(S.myCards)[e.top_card]})}</div>
         <b style="min-width:84px;color:#fca5a5">#1 at the end</b><span style="flex:1"><b>${esc(tc.name)} card</b> · only the player with the most Stars when the event ends gets it${lead && lead.s > 0 ? ` · leading now: <b>${esc(lead.r.username)}</b>` : ''}
         <br><span class="muted" style="font-size:12px">Main game: <b class="evpts">+${fmt(tc.points)} pts</b>${rewardShare(tc) ? ` + ${Math.round(rewardShare(tc) * 100)}% of your best level card` : ' (flat bonus)'}</span></span></div>`; })() : ''}
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Reward cards are yours forever. In the main game each one adds a flat points bonus. In this event each one also makes your event pack timers 1 min faster.</p></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Reward cards are yours forever. In the main game each one adds a flat points bonus. In this event each one also makes your event pack timers 30 sec faster.</p></div>
   <div class="panel"><div class="row between"><h2 style="margin:0">Collection progress</h2><a href="#/event/collection">Open collection →</a></div>
     <div class="bar"><i style="width:${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%;background:linear-gradient(90deg,#dc2626,#f87171)"></i></div>
     <div class="stats six" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%</b><span class="muted">Collected</span></div>
