@@ -95,8 +95,8 @@ h3{margin:0 0 10px;font-size:16px}
 .packs.two .row{flex-wrap:nowrap;gap:8px}.packs.two .row .btn{padding-left:14px;padding-right:14px;white-space:nowrap}
 @media (max-width:820px){.packs.two{grid-template-columns:1fr}.packs.two>div:first-child{text-align:center}}
 .pack.creator_event{background:linear-gradient(165deg,#052e16 0%,#15803d 40%,#4ade80 74%,#ecfccb 100%)}
-.pack.holo_creator_event,.pack.holo_event{background:linear-gradient(135deg,#dc2626,#6bd0ff,#b46bff,#f87171,#dc2626);background-size:300% 300%;animation:frame2 6s linear infinite}
-.pack.event{background:linear-gradient(165deg,#2c0202 0%,#7f1d1d 38%,#dc2626 72%,#fecaca 100%)}
+.pack.holo_creator_event,.pack.holo_event{background:linear-gradient(135deg,#14b8a6,#6bd0ff,#b46bff,#4ade80,#14b8a6);background-size:300% 300%;animation:frame2 6s linear infinite}
+.pack.event{background:linear-gradient(165deg,#022c27 0%,#0f766e 38%,#14b8a6 72%,#a7f3d0 100%)}
 .pack.legendary{background:linear-gradient(165deg,#2a1500,#8a4b06 40%,#f59e0b 75%,#fff1b8)}
 .pack .pk-face{width:70px;height:70px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .pack .pk-title{font-weight:900;font-size:16px;margin-top:10px;letter-spacing:1px;line-height:1}
@@ -206,32 +206,32 @@ a.chip{text-decoration:none}a.chip:not(.on){color:inherit}a.chip.on .muted{color
 .tq{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:6px}.tq summary{cursor:pointer}
 .tq pre{white-space:pre-wrap;font-size:12px;background:#0006;border-radius:8px;padding:10px;margin:8px 0;overflow-x:auto}
 .noimg.evimg{font-size:clamp(28px,30cqw,54px);line-height:1}
-.card.ev{--frame:linear-gradient(135deg,#dc2626,#f87171,#7f1d1d)}
-.card.evr{--frame:linear-gradient(135deg,#dc2626,#ffd36b,#f87171)}
+.card.ev{--frame:linear-gradient(135deg,#14b8a6,#4ade80,#0f766e)}
+.card.evr{--frame:linear-gradient(135deg,#14b8a6,#ffd36b,#4ade80)}
 .evtrack{display:grid;gap:8px;margin-top:10px}.evstep .card.mini .nm,.evstep .card.mini .ctop{display:none}.evstep .card.mini{padding:4px}
 .evstep{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .evstep.done{opacity:.55}.evstep.next{border-color:#ff3cac;box-shadow:0 0 14px #ff3cac44}
 .evbar{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden;margin-top:8px}.evbar i{display:block;height:100%;background:linear-gradient(90deg,#ff3cac,#784ba0,#2b86c5)}
 /* event cards: a teal band on the picture so they can't be mixed up with main cards */
-.card.ev .thumb,.card.evr .thumb{position:relative;box-shadow:inset 0 0 0 2px #ef4444}
+.card.ev .thumb,.card.evr .thumb{position:relative;box-shadow:inset 0 0 0 2px #2dd4bf}
 .evband{position:absolute;left:0;right:0;bottom:0;z-index:3;text-align:center;font-weight:900;letter-spacing:.12em;font-size:clamp(6px,6.5cqw,11px);line-height:1.6;
-  color:#200303;background:linear-gradient(90deg,#dc2626,#f87171);text-transform:uppercase;white-space:nowrap;overflow:hidden}
+  color:#03201c;background:linear-gradient(90deg,#14b8a6,#4ade80);text-transform:uppercase;white-space:nowrap;overflow:hidden}
 .card.mini .evband{font-size:0;height:3px;line-height:0}
 /* the whole event area: teal frame, watermark and a strip saying where you are */
-body.evmode::before{content:"";position:fixed;inset:0;border:4px solid #ef4444;pointer-events:none;z-index:400;box-shadow:inset 0 0 40px #ef444422}
+body.evmode::before{content:"";position:fixed;inset:0;border:4px solid #2dd4bf;pointer-events:none;z-index:400;box-shadow:inset 0 0 40px #2dd4bf22}
 body.evmode #app{background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27260%27%20height=%27160%27%3E%3Ctext%20x=%2710%27%20y=%2790%27%20transform=%27rotate(-20%20130%2080)%27%20font-family=%27Inter,Arial%27%20font-weight=%27900%27%20font-size=%2734%27%20fill=%27%232dd4bf%27%20fill-opacity=%27.05%27%3E%E2%97%86%20EVENT%3C/text%3E%3C/svg%3E");background-attachment:fixed}
 body.evmode #app::before{content:"◆ EVENT AREA · these are event cards. They only count in the event, not in your main collection";display:block;text-align:center;font-weight:800;font-size:13px;
-  letter-spacing:.04em;color:#200303;background:linear-gradient(90deg,#dc2626,#f87171);border-radius:10px;padding:7px 12px;margin:0 0 14px}
+  letter-spacing:.04em;color:#03201c;background:linear-gradient(90deg,#14b8a6,#4ade80);border-radius:10px;padding:7px 12px;margin:0 0 14px}
 body.evmode .overlay::after{content:"◆ EVENT PACK · event cards only count in the event";position:fixed;left:16px;top:16px;font-weight:900;font-size:13px;letter-spacing:.05em;
-  color:#200303;background:linear-gradient(90deg,#dc2626,#f87171);border-radius:999px;padding:5px 14px;z-index:5;white-space:nowrap}
-body.evmode{--accent:#ef4444;--accent2:#f87171;background:radial-gradient(1200px 600px at 50% -200px,#3d0606 0%,transparent 70%),var(--bg)}
-body.evmode .btn.primary{background:linear-gradient(90deg,#dc2626,#f87171);color:#220404}
-body.evmode .panel{border-color:#4a1f1f}
-body.evmode .top{border-bottom-color:#4a1f1f}
-body.evmode .logo::after{content:"EVENT";margin-left:8px;font-size:11px;letter-spacing:2px;color:#220404;background:linear-gradient(90deg,#dc2626,#f87171);border-radius:6px;padding:2px 6px}
-body.evmode .evbar i{background:linear-gradient(90deg,#dc2626,#f87171)}
-body.evmode .evstep.next{border-color:#ef4444;box-shadow:0 0 14px #ef444444}
-#evnav .evback{color:#fca5a5}
+  color:#03201c;background:linear-gradient(90deg,#14b8a6,#4ade80);border-radius:999px;padding:5px 14px;z-index:5;white-space:nowrap}
+body.evmode{--accent:#2dd4bf;--accent2:#34d399;background:radial-gradient(1200px 600px at 50% -200px,#063d34 0%,transparent 70%),var(--bg)}
+body.evmode .btn.primary{background:linear-gradient(90deg,#14b8a6,#4ade80);color:#04221d}
+body.evmode .panel{border-color:#1f4a42}
+body.evmode .top{border-bottom-color:#1f4a42}
+body.evmode .logo::after{content:"EVENT";margin-left:8px;font-size:11px;letter-spacing:2px;color:#04221d;background:linear-gradient(90deg,#14b8a6,#4ade80);border-radius:6px;padding:2px 6px}
+body.evmode .evbar i{background:linear-gradient(90deg,#14b8a6,#4ade80)}
+body.evmode .evstep.next{border-color:#2dd4bf;box-shadow:0 0 14px #2dd4bf44}
+#evnav .evback{color:#5eead4}
 .card.missing{filter:grayscale(1) brightness(.42)}
 .card.missing.holo::after,.card.missing.holo::before{display:none}
 .card.missing .thumb img{opacity:.35}
@@ -585,6 +585,28 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
 
 .evpow{display:flex;flex-direction:column;gap:2px;margin:-2px 0 12px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#dc262633,#ffd36b1f);border:1px solid #ef444466}
 .evpow b{font-size:17px;color:#ffd36b}.evpow span b{font-size:inherit}.evpow span{font-size:12.5px;color:#ddd}.evpts{color:#ffd36b;font-size:13px}
+
+/* ===== per-event colours: Non-Demon Week (and older) stay teal, Kryptos is green, Upcoming Demons is red ===== */
+:root{--evg:linear-gradient(90deg,#14b8a6,#4ade80);--evc:#2dd4bf;--evl:#5eead4}
+body.evth-upcoming1{--evg:linear-gradient(90deg,#dc2626,#f87171);--evc:#ef4444;--evl:#fca5a5}
+.card.ev.evid-upcoming1{--frame:linear-gradient(135deg,#dc2626,#f87171,#7f1d1d)}
+.card.evr.evid-upcoming1{--frame:linear-gradient(135deg,#dc2626,#ffd36b,#f87171)}
+.card.evid-upcoming1 .thumb{box-shadow:inset 0 0 0 2px #ef4444}
+.card.evid-upcoming1 .evband{color:#200303;background:linear-gradient(90deg,#dc2626,#f87171)}
+.card.evr[data-key="EVENTREWARD_kryptos"]{--frame:linear-gradient(135deg,#22c55e,#86efac,#15803d,#22c55e)}
+.card[data-key="EVENTREWARD_kryptos"] .thumb{box-shadow:inset 0 0 0 2px #22c55e}
+body.evth-upcoming1.evmode::before{border-color:#ef4444;box-shadow:inset 0 0 40px #ef444422}
+body.evth-upcoming1.evmode #app::before,body.evth-upcoming1.evmode .overlay::after{color:#200303;background:linear-gradient(90deg,#dc2626,#f87171)}
+body.evth-upcoming1.evmode #app{background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27260%27%20height=%27160%27%3E%3Ctext%20x=%2710%27%20y=%2790%27%20transform=%27rotate(-20%20130%2080)%27%20font-family=%27Inter,Arial%27%20font-weight=%27900%27%20font-size=%2734%27%20fill=%27%23ef4444%27%20fill-opacity=%27.05%27%3E%E2%97%86%20EVENT%3C/text%3E%3C/svg%3E")}
+body.evth-upcoming1.evmode{--accent:#ef4444;--accent2:#f87171;background:radial-gradient(1200px 600px at 50% -200px,#3d0606 0%,transparent 70%),var(--bg)}
+body.evth-upcoming1.evmode .btn.primary{background:linear-gradient(90deg,#dc2626,#f87171);color:#220404}
+body.evth-upcoming1.evmode .panel{border-color:#4a1f1f}
+body.evth-upcoming1.evmode .top{border-bottom-color:#4a1f1f}
+body.evth-upcoming1.evmode .logo::after{color:#220404;background:linear-gradient(90deg,#dc2626,#f87171)}
+body.evth-upcoming1.evmode .evbar i{background:linear-gradient(90deg,#dc2626,#f87171)}
+body.evth-upcoming1.evmode .evstep.next{border-color:#ef4444;box-shadow:0 0 14px #ef444444}
+body.evth-upcoming1 #evnav .evback{color:#fca5a5}
+body.evth-upcoming1 .pack.event{background:linear-gradient(165deg,#2c0202 0%,#7f1d1d 38%,#dc2626 72%,#fecaca 100%)}
 /* ===== v18: full-art cards (thumbnail fills the card, mirrored + blurred + faded bottom) ===== */
 .card.nd{padding:9px;border-width:4px;border-radius:13px;background:linear-gradient(#000,#000) padding-box,var(--frame) border-box;background-size:100% 100%,300% 300%}
 .card.nd .ndart{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:9px;pointer-events:none}
@@ -611,13 +633,13 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
 .card.nd .meta{margin-bottom:0}
 @media (max-width:600px){.card.nd{padding:5px;border-width:3px;border-radius:10px}.card.nd .ctop .tag{display:none}.card.nd .pts{margin-top:4px}}
 /* event cards: the outline shows the rarity (not the event colour) */
-.card.nd.ev.t-common{--frame:linear-gradient(160deg,#d4d8dd,#8d939b)}
-.card.nd.ev.t-uncommon{--frame:linear-gradient(160deg,#7ee8a0,#2c9a52 60%,#1f6b3a)}
-.card.nd.ev.t-rare{--frame:linear-gradient(160deg,#8ab8ff,#3f82f0 50%,#1d3f8f)}
-.card.nd.ev.t-epic{--frame:linear-gradient(140deg,#e0a8ff,#a463f2 40%,#ec4899 80%,#7c3aed)}
-.card.nd.ev.t-legendary{--frame:linear-gradient(120deg,#fff3b0,#f5a524,#b45309,#fcd34d,#fff3b0,#f59e0b)}
-.card.nd.ev.t-mythic{--frame:linear-gradient(120deg,#ff9a9a,#e5484d,#9f1239,#f472b6,#ff9a9a,#e5484d)}
-.card.nd.ev.t-apex{--frame:linear-gradient(120deg,#ff4d4d,#ffb340,#fff36b,#3fca6b,#3f82f0,#a463f2,#ff4d9d,#ff4d4d)}
+.card.nd.ev.evid-upcoming1.t-common{--frame:linear-gradient(160deg,#d4d8dd,#8d939b)}
+.card.nd.ev.evid-upcoming1.t-uncommon{--frame:linear-gradient(160deg,#7ee8a0,#2c9a52 60%,#1f6b3a)}
+.card.nd.ev.evid-upcoming1.t-rare{--frame:linear-gradient(160deg,#8ab8ff,#3f82f0 50%,#1d3f8f)}
+.card.nd.ev.evid-upcoming1.t-epic{--frame:linear-gradient(140deg,#e0a8ff,#a463f2 40%,#ec4899 80%,#7c3aed)}
+.card.nd.ev.evid-upcoming1.t-legendary{--frame:linear-gradient(120deg,#fff3b0,#f5a524,#b45309,#fcd34d,#fff3b0,#f59e0b)}
+.card.nd.ev.evid-upcoming1.t-mythic{--frame:linear-gradient(120deg,#ff9a9a,#e5484d,#9f1239,#f472b6,#ff9a9a,#e5484d)}
+.card.nd.ev.evid-upcoming1.t-apex{--frame:linear-gradient(120deg,#ff4d4d,#ffb340,#fff36b,#3fca6b,#3f82f0,#a463f2,#ff4d9d,#ff4d4d)}
 /* hover: tilt toward the cursor + a soft shine (transform/opacity only) */
 .card.nd{transition:transform .25s ease}
 .card.nd.tilt{transition:none;transform:perspective(800px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) scale(1.04);z-index:5}
@@ -653,7 +675,7 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
     <a href="#/trades" id="navTrades">Trades</a>
     <a href="#/news" id="navNews">News</a>
     <a href="#/admin" id="navAdmin" class="hidden">Admin</a>
-    <a href="#/event" id="navEvent" class="hidden" style="color:#fca5a5">◆ Event</a>
+    <a href="#/event" id="navEvent" class="hidden" style="color:var(--evl)">◆ Event</a>
   </nav>
   <nav id="evnav" class="hidden">
     <a href="#/event">◆ Event packs</a>
@@ -1005,8 +1027,8 @@ function thumb(l) {
     if (l.image) return `<img loading="lazy" src="${esc(l.image)}" alt="">`;
     if (l.video_id) return `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(l.video_id)}/mqdefault.jpg" alt="">`;
     if (l.info?.kind === 'player' && pfpOf(l.name)) return `<img loading="lazy" src="${esc(pfpOf(l.name))}" alt="">`;
-    if (l.tier === 'eventreward' && FACES[l.info?.face]) return `<div class="pimg" style="background:url(${FACES[l.info.face]}) center/auto 84% no-repeat,radial-gradient(circle at 50% 50%,${esc(l.info.color || '#ef4444')}99,#3b0b0b 72%)"></div>`;
-    if (l.tier === 'eventreward' && l.info?.color) return `<div class="pimg" style="background:linear-gradient(135deg,${esc(l.info.color)},#3b0b0b)">${esc(l.name.slice(0, 1).toUpperCase())}</div>`;
+    if (l.tier === 'eventreward' && FACES[l.info?.face]) return `<div class="pimg" style="background:url(${FACES[l.info.face]}) center/auto 84% no-repeat,radial-gradient(circle at 50% 50%,${esc(l.info.color || '#2dd4bf')}99,#0b3b35 72%)"></div>`;
+    if (l.tier === 'eventreward' && l.info?.color) return `<div class="pimg" style="background:linear-gradient(135deg,${esc(l.info.color)},#0b3b35)">${esc(l.name.slice(0, 1).toUpperCase())}</div>`;
     if (l.tier === 'event' && l.info?.kind !== 'player') return nameThumb(l);
     const hu = 160 + hueOf(l.key) % 30;
     return `<div class="pimg" style="background:linear-gradient(135deg,hsl(${hu} 70% 42%),hsl(${(hu + 25) % 360} 75% 22%))">${esc(l.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 1).toUpperCase() || '◆')}</div>`;
@@ -1025,7 +1047,7 @@ function cardHTML(l, o = {}) {
   const cls = ['card', l.tier === 'uplayer' ? 't-unverified t-uplayer' : l.tier === 'event' ? 't-' + (l.info?.rarity || 'common') + ' ev' : l.tier === 'eventreward' ? 't-legendary evr' : 't-' + l.tier, l.tier === 'player' ? 'pr-' + pInfo(l).rarity : '', o.holo || o.golden || l.tier === 'unverified' || l.tier === 'uplayer' ? 'holo' : '', o.golden ? 'golden' : '', o.missing ? 'missing' : '', o.mini ? 'mini' : '', o.sel ? 'sel' : ''].join(' ');
   const glow = l.rank && l.rank <= 40 ? ((41 - l.rank) / 40).toFixed(2) : 0;
   const nd = (!o.mini || l.tier === 'eventreward') && !['player', 'uplayer'].includes(l.tier) && !!artUrl(l);
-  return `<div class="${cls}${nd ? ' nd' : ''}" style="--gl:${glow}" data-key="${esc(l.key)}" data-name="${esc(l.name)}" ${o.id ? `data-id="${o.id}"` : ''}>${nd ? ndArt(l) : ''}
+  return `<div class="${cls}${nd ? ' nd' : ''}${l.info?.event && (l.tier === 'event' || l.tier === 'eventreward') ? ' evid-' + esc(l.info.event) : ''}" style="--gl:${glow}" data-key="${esc(l.key)}" data-name="${esc(l.name)}" ${o.id ? `data-id="${o.id}"` : ''}>${nd ? ndArt(l) : ''}
     <div class="ctop"><span class="rank">${l.tier === 'event' ? (l.info?.kind === 'player' ? '◆' : '◆ #' + evRank(l)) : l.tier === 'eventreward' ? '◆' : l.tier === 'unverified' || l.tier === 'uplayer' ? '1 of 1' : l.tier === 'player' ? '★' : l.rank ? '#' + l.rank : '—'}</span><span class="tag">${l.tier === 'event' ? (l.info?.kind === 'player' ? '★ ' : '') + (l.info?.rarity || '') : l.tier === 'eventreward' ? 'event reward' : l.tier === 'uplayer' ? 'player???' : l.tier === 'unverified' ? 'unverified' : l.tier === 'player' ? 'player · ' + pInfo(l).rarity : l.rank ? l.tier : 'vaulted'}</span></div>
     <div class="thumb">${thumb(l)}${l.tier === 'event' ? `<div class="evband">◆ ${l.info?.kind === 'player' ? 'event creator' : 'event card'}</div>` : l.tier === 'eventreward' ? '<div class="evband">◆ event reward</div>' : ''}</div>
     ${o.mini ? '' : `<div class="codds">${cardOdds(l, o)}</div>`}
@@ -1066,6 +1088,8 @@ function copiesOf(cards) {   // {key: [{id, holo}] holos first}
 }
 
 // v18: full-art card layers + event card info
+function untilTxt(iso, secs) { let d = Math.max(0, Math.floor((new Date(iso) - new Date()) / 1000)); const h = Math.floor(d / 3600), m = Math.floor(d % 3600 / 60), sc = d % 60;
+  return secs ? `${h}:${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')}` : h ? `${h}h ${m}m` : `${m}m`; }
 function artUrl(l) { return !l ? '' : l.image ? l.image : l.video_id ? `https://i.ytimg.com/vi/${l.video_id}/mqdefault.jpg` : ''; }
 function ndArt(l) { const u = artUrl(l); return u ? `<div class="ndart" style="--img:url('${esc(u)}')"><i class="na"></i><i class="nm2"></i><i class="ns"></i></div><div class="shine"></div>` : ''; }
 function upInfoHTML(l) {
@@ -2085,7 +2109,7 @@ function playerSetTiles(list, own) {
     const status = done ? (claimed ? `<span class="sdone">✓ Already redeemed${hv ? ' in holo' : ''} · +${fmt(x.ps.bonus)} pts</span>` : `<button class="btn primary sm redeem" ${hv ? `data-hclaim="pset" data-hname="${esc(x.ps.name)}"` : `data-psclaim="${esc(x.ps.name)}"`}>${hv ? '✦ Redeem holo' : 'Redeem'} +${fmt(x.ps.bonus)} & 1 player pack</button>`)
       : `<span class="saway">${away === 1 ? '1 away!' : away + ' away'}</span><span class="muted">+${fmt(x.ps.bonus)} · 1 player pack</span>`;
     const holoBtn = !hv && x.holoDone && !x.holoClaimed ? `<button class="btn primary sm redeem" style="margin-top:6px" data-hclaim="pset" data-hname="${esc(x.ps.name)}">✦ Redeem holo +${fmt(x.ps.bonus)} & 1 player pack</button>` : '';
-    return `<div class="stile ${x.holoDone ? 'holodone' : ''} ${x.done && x.claimed ? 'won' : ''} ${(done && !claimed) || holoBtn ? 'ready' : ''}" style="--sc:#ef4444" data-pset="${esc(x.ps.name)}">
+    return `<div class="stile ${x.holoDone ? 'holodone' : ''} ${x.done && x.claimed ? 'won' : ''} ${(done && !claimed) || holoBtn ? 'ready' : ''}" style="--sc:var(--evc)" data-pset="${esc(x.ps.name)}">
       <div class="stin"><div class="row between"><b class="sname">★ ${esc(x.ps.name)}${x.holoDone ? ' <span class="cbadge plus">✦ HOLO</span>' : ''}</b><span class="scount">${hv ? `<span class="hcount">✦ ${x.holoHave}/${x.n}</span>` : `${x.have}/${x.n}${x.done ? ` <span class="hcount">✦ ${x.holoHave}/${x.n}</span>` : ''}`}</span></div>
       ${minisHTML(x.keys, own)}<div class="row between" style="gap:6px">${status}</div>${holoBtn}</div></div>`;
   }).join('')}</div>`;
@@ -2978,8 +3002,11 @@ function renderNews() {
 // ---------------- events ----------------
 async function loadEvent() {
   try { S.event = await rpc('event_state', {p_token: S.token}); } catch (e) { S.event = null; }
+  S.nextEvent = null;
+  if (!S.event) { try { const r = await sb.from('events').select('id,name,description,starts_at').gt('starts_at', new Date().toISOString()).order('starts_at').limit(1); S.nextEvent = (r.data || [])[0] || null; } catch (e) {} }
   if (S.event && S.evSetsFor !== S.event.id) { try { const r = await sb.from('event_sets').select('*').eq('event_id', S.event.id).order('sort'); S.evSets = r.data || []; S.evSetsFor = S.event.id; } catch (e) { S.evSets = []; } }
-  const a = $('#navEvent'); if (a) { a.classList.toggle('hidden', !S.event); a.innerHTML = '◆ Event' + (S.event && S.event.packs ? `<span class="dot">${S.event.packs}</span>` : ''); }
+  document.body.className = document.body.className.replace(/\bevth-\S+/g, '').trim(); if (S.event || S.nextEvent) document.body.classList.add('evth-' + (S.event || S.nextEvent).id);
+  const a = $('#navEvent'); if (a) { a.classList.toggle('hidden', !S.event && !S.nextEvent); a.innerHTML = '◆ Event' + (S.event && S.event.packs ? `<span class="dot">${S.event.packs}</span>` : !S.event && S.nextEvent ? ` <span class="muted" style="font-size:12px">in ${untilTxt(S.nextEvent.starts_at)}</span>` : ''); }
   return S.event;
 }
 // creator cards boost the Stars of that creator's levels you own: +50%, holo +100%, golden +200%
@@ -3075,7 +3102,7 @@ async function renderEventPlayer(name) {
         ${evChips(draw, list, cp)}<div id="evgrid">${evGrid(list, cp)}</div></div>
       ${rw.length ? `<div class="panel"><h2>Reward cards · ${rw.filter(l => own[l.key]).length}/${rw.length}</h2><div class="grid">${rw.map(l => cardHTML(l, {missing: !own[l.key]})).join('')}</div></div>` : ''}
       <div class="panel"><h2>Sets ${holoToggle(draw)}</h2><div class="sets">${(S.evSets || []).map(s => { const have = s.keys.filter(k => own[k] && (!hv || own[k].holo)).length, d = have === s.keys.length;
-        return `<div class="stile ${d ? 'won' : ''}" style="--sc:#ef4444"><div class="stin"><div class="row between"><b class="sname">${s.kind === 'creator' ? 'By ' : ''}${esc(s.name)}</b><span class="scount">${hv ? `<span class="hcount">✦ ${have}/${s.keys.length}</span>` : `${have}/${s.keys.length}`}</span></div>${minisHTML(s.keys, own)}</div></div>`; }).join('') || '<p class="muted">No sets.</p>'}</div></div>
+        return `<div class="stile ${d ? 'won' : ''}" style="--sc:var(--evc)"><div class="stin"><div class="row between"><b class="sname">${s.kind === 'creator' ? 'By ' : ''}${esc(s.name)}</b><span class="scount">${hv ? `<span class="hcount">✦ ${have}/${s.keys.length}</span>` : `${have}/${s.keys.length}`}</span></div>${minisHTML(s.keys, own)}</div></div>`; }).join('') || '<p class="muted">No sets.</p>'}</div></div>
       <div class="panel"><a href="#/player/${encodeURIComponent(row.username)}">See ${esc(row.username)}'s main collection →</a></div>`;
     const tw = $('#tw'); if (tw) tw.onclick = () => go('#/event/trades/new/' + encodeURIComponent(row.username)); };
   draw();
@@ -3092,7 +3119,11 @@ async function renderEvent(page = 'packs') {
   await loadEvent();
   const e = S.event;
   if (!e) { document.body.classList.remove('evmode'); $('#nav').classList.remove('hidden'); $('#evnav').classList.add('hidden');
-    app.innerHTML = '<div class="panel"><h2>No event right now</h2><p class="muted">Check back later.</p></div>'; return; }
+    app.innerHTML = S.nextEvent ? `<div class="panel" style="text-align:center;padding:40px 20px"><div class="label">Next event</div><h2 style="margin:6px 0">◆ ${esc(S.nextEvent.name)}</h2><p class="muted">${esc(S.nextEvent.description || '')}</p>
+      <div class="label" style="margin-top:18px">Starts in</div><div style="font-size:40px;font-weight:900" id="evStart">${untilTxt(S.nextEvent.starts_at, true)}</div></div>`
+      : '<div class="panel"><h2>No event right now</h2><p class="muted">Check back later.</p></div>';
+    if (S.nextEvent) { const t = setInterval(() => { const el = $('#evStart'); if (!el) return clearInterval(t); if (new Date(S.nextEvent.starts_at) <= new Date()) { clearInterval(t); location.reload(); } else el.textContent = untilTxt(S.nextEvent.starts_at, true); }, 1000); }
+    return; }
   if (!S.board.length) await loadBoard();
   const cards = S.levels.filter(l => l.tier === 'event' && l.info?.event === e.id).sort((a, b) => TIERS.indexOf(a.info.rarity) - TIERS.indexOf(b.info.rarity) || (a.info.order ?? 0) - (b.info.order ?? 0));
   const cp = copiesOf(S.myCards), own = ownership(S.myCards), owned = cards.filter(l => cp[l.key]).length;
@@ -3108,11 +3139,11 @@ async function renderEvent(page = 'packs') {
       return ''; };
     const ready = s => (full(s) && !evcl.has(s.name)) || (evcl.has(s.name) && hdone(s) && !evcl.has('✦' + s.name));
     const tile = s => { const have = s.keys.filter(has).length;
-      return `<div class="stile ${hdone(s) ? 'holodone' : ''} ${done(s) ? 'won' : ''} ${ready(s) ? 'ready' : ''}" data-evset="${esc(s.name)}" style="--sc:#ef4444"><div class="stin"><div class="row between"><b class="sname">${esc(s.name)}${hdone(s) ? ' <span class="cbadge plus">✦ HOLO</span>' : ''}</b><span class="scount">${hv ? `<span class="hcount">✦ ${have}/${s.keys.length}</span>` : `${have}/${s.keys.length}`}</span></div>
+      return `<div class="stile ${hdone(s) ? 'holodone' : ''} ${done(s) ? 'won' : ''} ${ready(s) ? 'ready' : ''}" data-evset="${esc(s.name)}" style="--sc:var(--evc)"><div class="stin"><div class="row between"><b class="sname">${esc(s.name)}${hdone(s) ? ' <span class="cbadge plus">✦ HOLO</span>' : ''}</b><span class="scount">${hv ? `<span class="hcount">✦ ${have}/${s.keys.length}</span>` : `${have}/${s.keys.length}`}</span></div>
         ${minisHTML(s.keys, own)}<div class="row between" style="gap:6px">${evClaim(s) || (done(s) ? `<span class="sdone">✓ Claimed · +${st(s.bonus)}</span>` : '')}${evClaim(s) || done(s) ? '' : `<span class="saway">${s.keys.length - have} away</span><span class="muted">+${st(s.bonus)} · 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</span>`}</div></div></div>`; };
     const crInfo = s => { const c = {key: ckey(s.name), name: s.name, style: 'plain'}, have = s.keys.filter(has).length, d = done(s);
       const prog = `<div class="cprog"><div class="row between"><b>${have}/${s.keys.length}</b>${evClaim(s) ? evClaim(s) : d ? `<span class="sdone">✓ Claimed · +${st(s.bonus)}</span>` : `<span>+${st(s.bonus)} <span class="muted">· 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</span></span>`}</div>
-        <div class="bar" style="margin:6px 0 0"><i style="width:${Math.round(have / s.keys.length * 100)}%;background:linear-gradient(90deg,#dc2626,#f87171)"></i></div></div>`;
+        <div class="bar" style="margin:6px 0 0"><i style="width:${Math.round(have / s.keys.length * 100)}%;background:var(--evg)"></i></div></div>`;
       return {c, have, d, prog}; };
     const crRow = (s, setIcon) => { const x = crInfo(s), b = thumbUrl(s.keys.find(k => S.byKey[k]?.image || S.byKey[k]?.video_id) || '');
       return `<div class="crow s-plain ${x.d ? 'won' : ''}"><div class="chead" ${b ? `style="--bn:url('${b}')"` : ''}>${creatorIcon(setIcon ? {key: 'set:' + s.name, name: s.name, style: 'plain'} : x.c, true)}<div class="cinfo"><div class="cname">${esc(s.name)}</div>${x.prog}</div></div>
@@ -3190,7 +3221,7 @@ async function renderEvent(page = 'packs') {
         ${cOn ? `<div class="label" style="margin-top:16px">★ Creator packs</div><div class="big" style="font-size:40px">${cp2}<small> / ${e.cpack_cap}</small></div>` : ''}
         <div class="muted" style="margin-top:8px;font-weight:700">${st(e.score)}</div>
         <div class="muted" style="font-size:12px;margin-top:6px">Collected ${owned}/${cards.length} · <span class="hcount">✦ ${mi.holos}/${cards.length}</span>${mi.goldens ? ` · <span style="color:#ffd36b">★ ${mi.goldens}</span>` : ''}</div>
-        <div class="bar" style="margin:6px 0 0;max-width:220px"><i style="width:${Math.round(owned / Math.max(cards.length, 1) * 100)}%;background:linear-gradient(90deg,#dc2626,#f87171)"></i></div></div>
+        <div class="bar" style="margin:6px 0 0;max-width:220px"><i style="width:${Math.round(owned / Math.max(cards.length, 1) * 100)}%;background:var(--evg)"></i></div></div>
       <div><div class="stack">${stack}</div><div class="row" style="justify-content:center"><button class="btn primary" id="evOpen" ${e.packs ? '' : 'disabled'}>Open event pack</button><button class="btn" id="evAll" ${e.packs > 1 ? '' : 'disabled'}>Open all (${e.packs})</button></div></div>
       ${cOn ? `<div><div class="stack pstack">${cstack}</div><div class="row" style="justify-content:center"><button class="btn primary" id="evC" ${cp2 ? '' : 'disabled'}>Open creator pack</button><button class="btn" id="evCAll" ${cp2 > 1 ? '' : 'disabled'}>Open all (${cp2})</button></div></div>` : ''}
       <div style="text-align:center" class="timers"><div>${e.next_at ? `<div class="label">Next event pack in</div><div style="font-size:34px;font-weight:900" id="evNext">--:--</div>` : '<div class="full">EVENT PACK STORAGE FULL</div>'}
@@ -3215,12 +3246,12 @@ async function renderEvent(page = 'packs') {
     <div class="evtrack">${e.rewards.map((r, i) => `<div class="evstep ${i < e.claimed ? 'done' : i === e.claimed ? 'next' : ''}" ${r.card && S.byKey[r.card] ? `data-rcard="${esc(r.card)}" style="cursor:pointer" title="See the card and who has it"` : ''}>${r.card && S.byKey[r.card] ? `<div style="width:58px;flex:none">${cardHTML(S.byKey[r.card], {mini: true, missing: i >= e.claimed})}</div>` : ''}<b style="min-width:84px">${fmtS(r.at)} ★${r.card ? `<br><span class="muted" style="font-size:11px;font-weight:600">${(() => { const n = S.board.filter(b => b.owned.some(o => o[0] === r.card)).length; return n ? `${n} ${n === 1 ? 'player has' : 'players have'} it` : 'nobody yet'; })()}</span>` : ''}</b><span style="flex:1">${evRewardText(r, i)}${r.card && S.byKey[r.card]?.tier === 'eventreward' ? `<br><span class="muted" style="font-size:12px">Main game: <b class="evpts">+${fmt(S.byKey[r.card].points)} pts</b>${rewardShare(S.byKey[r.card]) ? ` + ${Math.round(rewardShare(S.byKey[r.card]) * 100)}% of your best level card${(() => { const b = bestCardVal(); return b ? ` (= +${fmt(Math.round(S.byKey[r.card].points + b * rewardShare(S.byKey[r.card])))} pts for you right now)` : ''; })()}` : ' (flat bonus)'}</span>` : ''}</span>
       ${i < e.claimed ? '<span class="sdone">✓ Claimed</span>' : i === e.claimed && e.score >= r.at ? '<button class="btn primary sm" id="evClaim">Claim</button>' : ''}</div>`).join('')}</div>
     ${e.top_card && S.byKey[e.top_card] ? (() => { const tc = S.byKey[e.top_card], lead = boardRows().map(r => ({r, s: evInfo(r.owned, r.ev_claims || []).total})).sort((a, b) => b.s - a.s)[0];
-      return `<div class="evstep" data-rcard="${esc(e.top_card)}" style="cursor:pointer;border-color:#ef444488;box-shadow:0 0 14px #ef444433"><div style="width:58px;flex:none">${cardHTML(tc, {mini: true, missing: !ownership(S.myCards)[e.top_card]})}</div>
+      return `<div class="evstep" data-rcard="${esc(e.top_card)}" style="cursor:pointer;border-color:color-mix(in srgb,var(--evc) 55%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--evc) 22%,transparent)"><div style="width:58px;flex:none">${cardHTML(tc, {mini: true, missing: !ownership(S.myCards)[e.top_card]})}</div>
         <b style="min-width:84px;color:#fca5a5">#1 at the end</b><span style="flex:1"><b>${esc(tc.name)} card</b> · only the player with the most Stars when the event ends gets it${lead && lead.s > 0 ? ` · leading now: <b>${esc(lead.r.username)}</b>` : ''}
         <br><span class="muted" style="font-size:12px">Main game: <b class="evpts">+${fmt(tc.points)} pts</b>${rewardShare(tc) ? ` + ${Math.round(rewardShare(tc) * 100)}% of your best level card` : ' (flat bonus)'}</span></span></div>`; })() : ''}
     <p class="muted" style="font-size:12px;margin:8px 0 0">Reward cards are yours forever. In the main game each one adds a flat points bonus. In this event each one also makes your event pack timers 30 sec faster.</p></div>
   <div class="panel"><div class="row between"><h2 style="margin:0">Collection progress</h2><a href="#/event/collection">Open collection →</a></div>
-    <div class="bar"><i style="width:${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%;background:linear-gradient(90deg,#dc2626,#f87171)"></i></div>
+    <div class="bar"><i style="width:${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%;background:var(--evg)"></i></div>
     <div class="stats six" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%</b><span class="muted">Collected</span></div>
       <div class="stat"><b>${lvC.filter(l => own[l.key]).length}/${lvC.length}</b><span class="muted">Levels</span></div>
       ${crC.length ? `<div class="stat"><b>${crC.filter(l => own[l.key]).length}/${crC.length}</b><span class="muted">★ Creators</span></div>` : ''}
@@ -3260,7 +3291,7 @@ async function renderEvent(page = 'packs') {
   if ($('#evHoloAll')) $('#evHoloAll').onclick = () => openPacks('holo_event', e.holo_packs);
   document.querySelectorAll('.evstep[data-rcard]').forEach(st => st.onclick = ev => { if (ev.target.closest('button')) return; ev.stopPropagation(); showLevel(st.dataset.rcard); });
   if ($('#evClaim')) $('#evClaim').onclick = async ev => { const b = ev.currentTarget; b.disabled = true;
-    try { const r = await rpc('claim_event_reward', {p_token: S.token}); setState(r.state); S.event = r.event; await loadMyCards(); celebrate(b, '#ef4444', 0, 'Reward: ' + evRewardText(r.reward, S.event.claimed - 1).replace(/<[^>]+>/g, '')); setTimeout(route, 1600); }
+    try { const r = await rpc('claim_event_reward', {p_token: S.token}); setState(r.state); S.event = r.event; await loadMyCards(); celebrate(b, '#2dd4bf', 0, 'Reward: ' + evRewardText(r.reward, S.event.claimed - 1).replace(/<[^>]+>/g, '')); setTimeout(route, 1600); }
     catch (er) { toast(er.message, true); b.disabled = false; } };
 }
 setInterval(() => {   // event countdowns
