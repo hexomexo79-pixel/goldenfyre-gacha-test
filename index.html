@@ -638,6 +638,7 @@ footer{text-align:center;color:#6d6975;font-size:12px;padding:20px;line-height:1
 .upi .unote{font-size:13px;line-height:1.45;color:#ddd;font-style:italic}
 .upi .usrc{font-size:10.5px;color:#666;text-align:center}
 </style>
+<script>window.TEST_MODE=true</script>
 </head>
 <body>
 <div class="top hidden" id="top">
@@ -1027,7 +1028,7 @@ function cardHTML(l, o = {}) {
     <div class="thumb">${thumb(l)}${l.tier === 'event' ? `<div class="evband">◆ ${l.info?.kind === 'player' ? 'event creator' : 'event card'}</div>` : l.tier === 'eventreward' ? '<div class="evband">◆ event reward</div>' : ''}</div>
     ${o.mini ? '' : `<div class="codds">${cardOdds(l, o)}</div>`}
     <div class="nm${l.name.split(/\s+/).some(w => w.length > 11) ? ' lw' : ''}">${esc(l.name)}</div>
-    <div class="meta">${l.tier === 'event' && l.info?.creator ? `By ${esc(l.info.creator)}${l.info.verifier ? `<br>verified by <b>${esc(l.info.verifier)}</b>` : ''}${l.info.note ? `<span class="note">${esc(l.info.note)}</span>` : ''}` : l.tier === 'event' || l.tier === 'eventreward' ? esc(l.info?.desc || '') : l.tier === 'uplayer' ? '<b class="abil">✦ ???</b> · Who is this?' : l.tier === 'player' ? `Beat ${pInfo(l).beaten.length} · Verified ${pInfo(l).verified.length}` : `${l.tier === 'unverified' ? (ABILITIES[l.key] ? `<b class="abil">✦ ${esc(ABILITIES[l.key].name)}</b> · ${esc(ABILITIES[l.key].desc)}` : 'Not verified yet') : `Verified by ${esc(l.verifier || '?')}`}<br>By ${esc(creatorsOf(l).join(', ') || '?')}`}</div>
+    <div class="meta">${l.tier === 'event' && l.info?.creator ? `By ${esc(l.info.creator)}${l.info.verifier ? `<br>verified by <b>${esc(l.info.verifier)}</b>` : ''}${l.info.note && l.info.note.trim().split(/\s+/).length <= 6 ? `<span class="note">${esc(l.info.note)}</span>` : ''}` : l.tier === 'event' || l.tier === 'eventreward' ? esc(l.info?.desc || '') : l.tier === 'uplayer' ? '<b class="abil">✦ ???</b> · Who is this?' : l.tier === 'player' ? `Beat ${pInfo(l).beaten.length} · Verified ${pInfo(l).verified.length}` : `${l.tier === 'unverified' ? (ABILITIES[l.key] ? `<b class="abil">✦ ${esc(ABILITIES[l.key].name)}</b> · ${esc(ABILITIES[l.key].desc)}` : 'Not verified yet') : `Verified by ${esc(l.verifier || '?')}`}<br>By ${esc(creatorsOf(l).join(', ') || '?')}`}</div>
     <div class="pts">${l.tier === 'event' && l.info?.kind === 'player' ? (o.golden ? '★ boosts +200%' : o.holo ? '★ boosts +100%' : '★ boosts +50%') : l.tier === 'event' ? fmtS(l.points * evMult(l, o)) + ' <span class="st">★</span>' + (o.golden ? ' ★' : o.holo ? ' ✦' : '') : l.tier === 'eventreward' ? fmt(l.points) + (rewardShare(l) ? ' + ' + Math.round(rewardShare(l) * 100) + '% of best' : ' pts') : l.tier === 'uplayer' ? fmt(RULES.uplayerPts) : l.tier === 'player' ? (o.golden ? `★ boosts ×${RULES.playerGoldMult}` : o.holo ? '★ boosts ×2' : '★ boosts levels') : l.tier === 'unverified' ? '= your best card' : fmt(l.points * lvMult(o)) + ' pts' + (o.golden ? ' ★' : o.holo ? ' ✦' : '')}</div>
     ${o.golden ? '<div class="holotag goldtag">★ GOLDEN</div>' : o.holo && l.tier !== 'unverified' ? '<div class="holotag">✦ HOLO</div>' : ''}
   </div>`;
@@ -1080,6 +1081,16 @@ function upInfoHTML(l) {
     <div class="usec"><div class="ulab">${i.status === 'Verified' ? 'Verification' : 'Best progress'}</div>${prog}</div>
     <div class="usrc">Progress from ULL &amp; Global Demonlist</div></div>`;
 }
+// claim a finished event set (button on the event sets page)
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-evclaim]'); if (!b) return;
+  e.stopPropagation(); b.disabled = true; const holo = !!b.dataset.holo, name = b.dataset.evclaim;
+  try {
+    S.event = await rpc('claim_event_set', {p_token: S.token, p_name: name, p_holo: holo});
+    celebrate(b.closest('.stile,.crow,.cbox') || b, holo ? '#b46bff' : '#ef4444', Math.round(+b.dataset.bonus / 50), `${holo ? '✦ ' : ''}${name} complete! +${fmtS(+b.dataset.bonus)} ★ & 1 ${holo ? 'holo ' : ''}pack`);
+    loadBoard().catch(() => {}); setTimeout(route, 1700);
+  } catch (er) { toast(er.message, true); b.disabled = false; }
+});
 // tilt + shine on hover (mouse only; one update per frame)
 (() => {
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
@@ -2574,6 +2585,18 @@ function renderAdmin() {
     <h3>Sync with the demonlist</h3>
     <p class="muted">Pulls the current list and packs from the Goldenfyre demonlist GitHub. New levels get added, ranks, points and tiers update, and removed levels become "vaulted" (people keep their cards, but they stop dropping).</p>
     <button class="btn primary" id="sync">Sync now</button> <span id="syncMsg" class="muted"></span>
+    ${window.TEST_MODE ? `<hr style="border-color:var(--line);margin:24px 0">
+    <h3>🧪 Test tools <span class="muted" style="font-size:12px">(test server only)</span></h3>
+    <p class="muted">Give cards or packs to anyone. Only exists on the test server.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><input class="field" id="tgU" placeholder="username" style="max-width:160px">
+      <input class="field" id="tgL" list="tgLv" placeholder="card (type a name)" style="min-width:240px"><datalist id="tgLv">${S.levels.filter(l => l.tier !== 'vaulted').map(l => `<option value="${esc(l.key)}">${esc(l.name)} · ${esc(l.tier === 'event' ? 'event ' + (l.info?.rarity || '') : l.tier)}</option>`).join('')}</datalist>
+      <input class="field" id="tgN" type="number" value="1" min="1" max="50" style="max-width:80px">
+      <label class="muted"><input type="checkbox" id="tgH"> holo</label><label class="muted"><input type="checkbox" id="tgG"> golden</label>
+      <button class="btn sm primary" id="tgGo">Give card</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input class="field" id="tpU" placeholder="username" style="max-width:160px">
+      <select class="field" id="tpK" style="max-width:200px"><option value="main">Main packs</option><option value="holo">Holo packs</option><option value="player">Player packs</option><option value="event">Event packs</option><option value="holo_event">Holo event packs</option></select>
+      <input class="field" id="tpN" type="number" value="5" min="-100" max="100" style="max-width:80px">
+      <button class="btn sm primary" id="tpGo">Give packs</button></div>` : ''}
     <hr style="border-color:var(--line);margin:24px 0">
     <hr style="border-color:var(--line);margin:24px 0">
     <h3>All pulls</h3>
@@ -2587,6 +2610,12 @@ function renderAdmin() {
     <h3>Reset someone's PIN</h3>
     <div class="row"><input class="field" id="rUser" placeholder="username"><input class="field" id="rPin" placeholder="new PIN" maxlength="4"><button class="btn sm" id="rGo">Reset</button></div>
   </div>`;
+  if (window.TEST_MODE) {
+    $('#tgGo').onclick = async () => { try { await rpc('test_give', {p_token: S.token, p_username: $('#tgU').value, p_level_key: $('#tgL').value.trim(), p_holo: $('#tgH').checked, p_golden: $('#tgG').checked, p_count: +$('#tgN').value || 1});
+      toast('Given!'); if ($('#tgU').value.toLowerCase() === S.me.username.toLowerCase()) { await loadMyCards(); } } catch (e) { toast(e.message, true); } };
+    $('#tpGo').onclick = async () => { try { await rpc('test_give_packs', {p_token: S.token, p_username: $('#tpU').value, p_kind: $('#tpK').value, p_n: +$('#tpN').value || 0});
+      toast('Packs given!'); await refreshState(); await loadEvent(); } catch (e) { toast(e.message, true); } };
+  }
   bindSqlTemplates();
   const sgDraw = async () => { const el = $('#sgList'); if (!el) return; el.innerHTML = await adminSuggestionsHTML(); bindSuggestions(sgDraw); }; sgDraw();
   $('#sync').onclick = async () => {
@@ -2960,7 +2989,7 @@ function evCreatorBoost(cl, ownedMap, m) {   // ownedMap: key -> {holo, golden};
     v += l.points * evMult(l, ownedMap[l.key]) * CREATOR_BOOST * m;
   return v;
 }
-function evInfo(owned) {   // owned: [[key, holo, n, golden]] rows. Returns the Stars breakdown for the current event
+function evInfo(owned, claims) {   // owned: [[key, holo, n, golden]] rows. Returns the Stars breakdown for the current event
   const ev = S.event?.id, has = new Set(), om = {}; let cards = 0, holo = 0, gold = 0, n = 0, holos = 0, goldens = 0, creators = 0, rewards = 0, crBoost = 0;
   for (const [k, h, , g] of owned) om[k] = {holo: !!h, golden: !!g};
   for (const [k, h, , g] of owned) { const l = S.byKey[k]; if (!l || l.info?.event !== ev) continue;
@@ -2970,7 +2999,8 @@ function evInfo(owned) {   // owned: [[key, holo, n, golden]] rows. Returns the 
     if (l.tier === 'eventreward') rewards++; }
   const boost = 0;   // reward cards no longer add Stars
   const hset = new Set(owned.filter(r => r[1]).map(r => r[0]));
-  const sets = (S.evSets || []).filter(st => st.keys.every(k => has.has(k))), hsets = (S.evSets || []).filter(st => st.keys.every(k => hset.has(k)));
+  const cl = claims ? new Set(claims) : null;
+  const sets = (S.evSets || []).filter(st => st.keys.every(k => has.has(k)) && (!cl || cl.has(st.name))), hsets = (S.evSets || []).filter(st => st.keys.every(k => hset.has(k)) && (!cl || cl.has('✦' + st.name)));
   const setBonus = sets.reduce((s, st) => s + st.bonus, 0), holoSetBonus = hsets.reduce((s, st) => s + st.bonus, 0);
   crBoost = Math.round(crBoost);
   return {n, holos, goldens, creators, cards, holo, gold, crBoost, rewards, boost, sets: sets.length, setBonus, holoSets: hsets.length, holoSetBonus, total: Math.round(cards + holo + gold + crBoost + boost + setBonus + holoSetBonus)};
@@ -3035,7 +3065,7 @@ async function renderEventPlayer(name) {
   app.innerHTML = '<div class="panel">Loading…</div>';
   const pc = await cardsOf(row.user_id), e = S.event;
   const list = S.levels.filter(l => l.tier === 'event' && l.info?.event === e.id).sort((a, b) => TIERS.indexOf(a.info.rarity) - TIERS.indexOf(b.info.rarity) || (a.info.order ?? 0) - (b.info.order ?? 0));
-  const draw = () => { const cp = copiesOf(pc), own = ownership(pc), ei = evInfo(row.owned), hv = S.holoView;
+  const draw = () => { const cp = copiesOf(pc), own = ownership(pc), ei = evInfo(row.owned, row.ev_claims || []), hv = S.holoView;
     const rw = S.levels.filter(l => l.tier === 'eventreward' && l.info?.event === e.id).sort((a, b) => a.points - b.points);
     app.innerHTML = `${profileHead(row)}
       <div class="panel"><div class="row between"><h2 style="margin:0">Event collection · ${ei.n}/${list.length} · <span class="hcount">✦ ${ei.holos}/${list.length} holo</span> · ${fmtS(ei.total)} ★</h2>
@@ -3069,11 +3099,17 @@ async function renderEvent(page = 'packs') {
 
   // set + creator tiles (used on the Sets page and the packs page)
     const hv = S.holoView, has = k => own[k] && (!hv || own[k].holo), done = s => s.keys.every(has), hdone = s => s.keys.every(k => own[k] && own[k].holo);
+    const evcl = new Set(S.event.set_awards || []), full = s => s.keys.every(k => own[k]);
+    const evClaim = s => { const c = evcl.has(s.name), hc = evcl.has('✦' + s.name);
+      if (full(s) && !c) return `<button class="btn primary sm" data-evclaim="${esc(s.name)}" data-bonus="${s.bonus}">Claim +${st(s.bonus)} & 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</button>`;
+      if (c && hdone(s) && !hc) return `<button class="btn primary sm" data-evclaim="${esc(s.name)}" data-holo="1" data-bonus="${s.bonus}">✦ Claim holo +${st(s.bonus)} & 1 holo pack</button>`;
+      return ''; };
+    const ready = s => (full(s) && !evcl.has(s.name)) || (evcl.has(s.name) && hdone(s) && !evcl.has('✦' + s.name));
     const tile = s => { const have = s.keys.filter(has).length;
-      return `<div class="stile ${hdone(s) ? 'holodone' : ''} ${done(s) ? 'won' : ''}" style="--sc:#ef4444"><div class="stin"><div class="row between"><b class="sname">${esc(s.name)}${hdone(s) ? ' <span class="cbadge plus">✦ HOLO</span>' : ''}</b><span class="scount">${hv ? `<span class="hcount">✦ ${have}/${s.keys.length}</span>` : `${have}/${s.keys.length}`}</span></div>
-        ${minisHTML(s.keys, own)}<div class="row between" style="gap:6px">${done(s) ? `<span class="sdone">✓ Done · +${st(s.bonus)}</span>` : `<span class="saway">${s.keys.length - have} away</span><span class="muted">+${st(s.bonus)} · 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</span>`}</div></div></div>`; };
+      return `<div class="stile ${hdone(s) ? 'holodone' : ''} ${done(s) ? 'won' : ''} ${ready(s) ? 'ready' : ''}" data-evset="${esc(s.name)}" style="--sc:#ef4444"><div class="stin"><div class="row between"><b class="sname">${esc(s.name)}${hdone(s) ? ' <span class="cbadge plus">✦ HOLO</span>' : ''}</b><span class="scount">${hv ? `<span class="hcount">✦ ${have}/${s.keys.length}</span>` : `${have}/${s.keys.length}`}</span></div>
+        ${minisHTML(s.keys, own)}<div class="row between" style="gap:6px">${evClaim(s) || (done(s) ? `<span class="sdone">✓ Claimed · +${st(s.bonus)}</span>` : '')}${evClaim(s) || done(s) ? '' : `<span class="saway">${s.keys.length - have} away</span><span class="muted">+${st(s.bonus)} · 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</span>`}</div></div></div>`; };
     const crInfo = s => { const c = {key: ckey(s.name), name: s.name, style: 'plain'}, have = s.keys.filter(has).length, d = done(s);
-      const prog = `<div class="cprog"><div class="row between"><b>${have}/${s.keys.length}</b>${d ? `<span class="sdone">✓ Done · +${st(s.bonus)}</span>` : `<span>+${st(s.bonus)} <span class="muted">· 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</span></span>`}</div>
+      const prog = `<div class="cprog"><div class="row between"><b>${have}/${s.keys.length}</b>${evClaim(s) ? evClaim(s) : d ? `<span class="sdone">✓ Claimed · +${st(s.bonus)}</span>` : `<span>+${st(s.bonus)} <span class="muted">· 1 ${s.kind === 'cset' ? 'creator ' : ''}pack</span></span>`}</div>
         <div class="bar" style="margin:6px 0 0"><i style="width:${Math.round(have / s.keys.length * 100)}%;background:linear-gradient(90deg,#dc2626,#f87171)"></i></div></div>`;
       return {c, have, d, prog}; };
     const crRow = (s, setIcon) => { const x = crInfo(s), b = thumbUrl(s.keys.find(k => S.byKey[k]?.image || S.byKey[k]?.video_id) || '');
@@ -3113,14 +3149,14 @@ async function renderEvent(page = 'packs') {
     const sets = (S.evSets || []).filter(s => s.kind === 'set');
     const cr = (S.evSets || []).filter(s => s.kind === 'creator').sort((a, b) => done(a) - done(b) || b.keys.length - a.keys.length);
     const big = cr.filter(s => s.keys.length >= 4), small = cr.filter(s => s.keys.length < 4);
-    app.innerHTML = `<div class="panel">${tabs}<h2>Event sets ${holoToggle(() => renderEvent('sets'))}</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Own every card in a set: its bonus is added to your Stars and you get 1 event pack. Finish it in holo for the bonus again and a holo event pack.</p>
+    app.innerHTML = `<div class="panel">${tabs}<h2>Event sets ${holoToggle(() => renderEvent('sets'))}</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Own every card in a set, then claim it: its bonus is added to your Stars and you get 1 event pack. Finish it in holo and claim again for the bonus again and a holo event pack.</p>
         ${sets.length ? `<div class="sets">${sets.map(tile).join('')}</div>` : '<p class="muted">Coming soon.</p>'}</div>
       ${cr.length ? `<div class="panel"><h2>Creators · ${cr.filter(done).length}/${cr.length}</h2>
         ${big.length ? `<div class="crows">${big.map(s => crRow(s)).join('')}</div>` : ''}${small.length ? `<div class="sets" style="margin-top:14px">${small.map(crBox).join('')}</div>` : ''}</div>` : ''}`;
     return;
   }
   if (page === 'board') {
-    const all = boardRows().map(r => ({...r, ev: evInfo(r.owned)})), rows = all.filter(r => r.ev.total > 0).sort((a, b) => b.ev.total - a.ev.total), tab = S.evBoardTab || 'players';
+    const all = boardRows().map(r => ({...r, ev: evInfo(r.owned, r.ev_claims || [])})), rows = all.filter(r => r.ev.total > 0).sort((a, b) => b.ev.total - a.ev.total), tab = S.evBoardTab || 'players';
     const tabs = `<div class="chips" style="margin:0 0 14px"><button class="chip ${tab === 'players' ? 'on' : ''}" data-ebt="players">Players</button><button class="chip ${tab === 'clans' ? 'on' : ''}" data-ebt="clans">Clans</button></div>`;
     if (tab === 'clans') {
       const cl = S.clans.map(c => { const mem = all.filter(r => r.clan_id === c.id).map(r => ({...r, info: {total: r.ev.total}})); return {c, mem, total: mem.reduce((s, r) => s + r.info.total, 0)}; }).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
@@ -3142,7 +3178,7 @@ async function renderEvent(page = 'packs') {
   const lvC = cards.filter(l => l.info?.kind !== 'player'), crC = cards.filter(l => l.info?.kind === 'player');
   const stackN = Math.min(Math.max(e.packs, 1), 5); let stack = '';
   for (let i = 0; i < stackN; i++) { const off = i - (stackN - 1); stack += packHTML('event', e.packs ? '' : 'empty', `transform:translate(${off * 7}px,${off * -3}px) rotate(${off * 2.5}deg);opacity:${1 + off * 0.12}`); }
-  const mi = evInfo(myOwnedRows());
+  const mi = evInfo(myOwnedRows(), S.event.set_awards || []);
   app.innerHTML = `${dropBanner()}
   ${S.me.pending_picks ? `<div class="banner"><b>You have ${S.me.pending_picks} opened pack${S.me.pending_picks > 1 ? 's' : ''} waiting for you to pick a card.</b><span class="spacer"></span><button class="btn primary sm" id="evResume">Pick now</button></div>` : ''}
   <div class="panel"><div class="row between"><div><h2 style="margin:0">◆ ${esc(e.name)}</h2><div class="muted" style="font-size:13px">${esc(e.description || '')}</div></div>
@@ -3174,7 +3210,7 @@ async function renderEvent(page = 'packs') {
     <div class="evbar"><i style="width:${Math.min(100, e.score / maxAt * 100)}%"></i></div>
     <div class="evtrack">${e.rewards.map((r, i) => `<div class="evstep ${i < e.claimed ? 'done' : i === e.claimed ? 'next' : ''}" ${r.card && S.byKey[r.card] ? `data-rcard="${esc(r.card)}" style="cursor:pointer" title="See the card and who has it"` : ''}>${r.card && S.byKey[r.card] ? `<div style="width:58px;flex:none">${cardHTML(S.byKey[r.card], {mini: true, missing: i >= e.claimed})}</div>` : ''}<b style="min-width:84px">${fmtS(r.at)} ★${r.card ? `<br><span class="muted" style="font-size:11px;font-weight:600">${(() => { const n = S.board.filter(b => b.owned.some(o => o[0] === r.card)).length; return n ? `${n} ${n === 1 ? 'player has' : 'players have'} it` : 'nobody yet'; })()}</span>` : ''}</b><span style="flex:1">${evRewardText(r, i)}${r.card && S.byKey[r.card]?.tier === 'eventreward' ? `<br><span class="muted" style="font-size:12px">Main game: +${fmt(S.byKey[r.card].points)} pts + ${Math.round(rewardShare(S.byKey[r.card]) * 100)}% of your best level card${(() => { const b = bestCardVal(); return b ? ` (= +${fmt(Math.round(S.byKey[r.card].points + b * rewardShare(S.byKey[r.card])))} pts for you right now)` : ''; })()}</span>` : ''}</span>
       ${i < e.claimed ? '<span class="sdone">✓ Claimed</span>' : i === e.claimed && e.score >= r.at ? '<button class="btn primary sm" id="evClaim">Claim</button>' : ''}</div>`).join('')}</div>
-    ${e.top_card && S.byKey[e.top_card] ? (() => { const tc = S.byKey[e.top_card], lead = boardRows().map(r => ({r, s: evInfo(r.owned).total})).sort((a, b) => b.s - a.s)[0];
+    ${e.top_card && S.byKey[e.top_card] ? (() => { const tc = S.byKey[e.top_card], lead = boardRows().map(r => ({r, s: evInfo(r.owned, r.ev_claims || []).total})).sort((a, b) => b.s - a.s)[0];
       return `<div class="evstep" data-rcard="${esc(e.top_card)}" style="cursor:pointer;border-color:#ef444488;box-shadow:0 0 14px #ef444433"><div style="width:58px;flex:none">${cardHTML(tc, {mini: true, missing: !ownership(S.myCards)[e.top_card]})}</div>
         <b style="min-width:84px;color:#fca5a5">#1 at the end</b><span style="flex:1"><b>${esc(tc.name)} card</b> · only the player with the most Stars when the event ends gets it${lead && lead.s > 0 ? ` · leading now: <b>${esc(lead.r.username)}</b>` : ''}
         <br><span class="muted" style="font-size:12px">Main game: +${fmt(tc.points)} pts + ${Math.round(rewardShare(tc) * 100)}% of your best level card</span></span></div>`; })() : ''}
