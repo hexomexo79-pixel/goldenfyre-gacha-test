@@ -865,7 +865,7 @@ const evOptGroups = (rewards) => { const evs = [...new Set(S.levels.filter(l => 
     const rw = rewards ? S.levels.filter(l => l.tier === 'eventreward' && l.info?.event === id) : [];
     return `<optgroup label="◆ Event levels (${esc(id)})">${lvl.map(o).join('')}</optgroup>${cr.length ? `<optgroup label="◆ Event creators (${esc(id)})">${cr.map(o).join('')}</optgroup>` : ''}${rw.length ? `<optgroup label="◆ Event rewards (${esc(id)})">${rw.map(l => `<option value="${esc(l.key)}">${esc(l.name)}</option>`).join('')}</optgroup>` : ''}`; }).join(''); };
 const REWARD_SHARE = {easy: 0.10, normal: 0.15, hard: 0.20, harder: 0.25, insane: 0.30, demon: 0.40, kryptos: 0};   // demon = the #1 card
-const rewardShare = l => REWARD_SHARE[l.info?.face] ?? 0.10;
+const rewardShare = l => l.info?.share ?? REWARD_SHARE[l.info?.face] ?? 0.10;   // share 0 = flat bonus only
 function scoreInfo(own, claimed = [], cclaimed = []) {
   const byTier = {}; let base = 0, holoBonus = 0, uniq = 0, holos = 0, goldens = 0, goldBonus = 0;
   for (const [k, o] of Object.entries(own)) {
@@ -963,7 +963,7 @@ function cardOdds(l, o = {}) {   // chance per card shown (each option in a pack
   const one = p => '1 in ' + shortN(1 / p) + ' cards';
   if (l.tier === 'uplayer') return unvOwner(l.key) ? 'Found' : '';
   if (l.tier === 'eventreward') return 'Event reward';
-  if (l.tier === 'event') { const ev = S.levels.filter(x => x.tier === 'event' && x.info?.event === l.info?.event && (x.info?.kind === 'player') === (l.info?.kind === 'player')), EW = {apex: 0.8, mythic: 1, legendary: 3, epic: 9, rare: 22, uncommon: 45, common: 80};
+  if (l.tier === 'event') { const ev = S.levels.filter(x => x.tier === 'event' && x.info?.event === l.info?.event && (x.info?.kind === 'player') === (l.info?.kind === 'player')), EW = {apex: 1.2, mythic: 1.6, legendary: 3, epic: 9, rare: 22, uncommon: 45, common: 80};
     const tot = ev.reduce((s, x) => s + (EW[x.info?.rarity] || 80), 0), each = (EW[l.info?.rarity] || 80) / tot, hc2 = (S.odds && S.odds.holo_chance) ?? 0.1;
     if (o.golden) { if (goldOwner(l.key)) return '★ 1 of 1 · already found'; const left = ev.filter(x => !goldOwner(x.key)), wl = left.reduce((s, x) => s + (EW[x.info?.rarity] || 80), 0), fl = S.me.golden_floor ?? 0.5;
       return wl ? '★ 1 in ' + shortN(1 / ((S.me.golden_chance ?? 0.01) * 1.5 * (fl + (1 - fl) * wl / tot) * (EW[l.info?.rarity] || 80) / wl / 3)) + ' cards' : ''; }
@@ -1022,7 +1022,7 @@ function cardHTML(l, o = {}) {
   if (!l) return '';
   const cls = ['card', l.tier === 'uplayer' ? 't-unverified t-uplayer' : l.tier === 'event' ? 't-' + (l.info?.rarity || 'common') + ' ev' : l.tier === 'eventreward' ? 't-legendary evr' : 't-' + l.tier, l.tier === 'player' ? 'pr-' + pInfo(l).rarity : '', o.holo || o.golden || l.tier === 'unverified' || l.tier === 'uplayer' ? 'holo' : '', o.golden ? 'golden' : '', o.missing ? 'missing' : '', o.mini ? 'mini' : '', o.sel ? 'sel' : ''].join(' ');
   const glow = l.rank && l.rank <= 40 ? ((41 - l.rank) / 40).toFixed(2) : 0;
-  const nd = !o.mini && !['player', 'uplayer'].includes(l.tier) && !!artUrl(l);
+  const nd = (!o.mini || l.tier === 'eventreward') && !['player', 'uplayer'].includes(l.tier) && !!artUrl(l);
   return `<div class="${cls}${nd ? ' nd' : ''}" style="--gl:${glow}" data-key="${esc(l.key)}" data-name="${esc(l.name)}" ${o.id ? `data-id="${o.id}"` : ''}>${nd ? ndArt(l) : ''}
     <div class="ctop"><span class="rank">${l.tier === 'event' ? (l.info?.kind === 'player' ? '◆' : '◆ #' + evRank(l)) : l.tier === 'eventreward' ? '◆' : l.tier === 'unverified' || l.tier === 'uplayer' ? '1 of 1' : l.tier === 'player' ? '★' : l.rank ? '#' + l.rank : '—'}</span><span class="tag">${l.tier === 'event' ? (l.info?.kind === 'player' ? '★ ' : '') + (l.info?.rarity || '') : l.tier === 'eventreward' ? 'event reward' : l.tier === 'uplayer' ? 'player???' : l.tier === 'unverified' ? 'unverified' : l.tier === 'player' ? 'player · ' + pInfo(l).rarity : l.rank ? l.tier : 'vaulted'}</span></div>
     <div class="thumb">${thumb(l)}${l.tier === 'event' ? `<div class="evband">◆ ${l.info?.kind === 'player' ? 'event creator' : 'event card'}</div>` : l.tier === 'eventreward' ? '<div class="evband">◆ event reward</div>' : ''}</div>
@@ -3033,7 +3033,7 @@ function evChips(redraw, list, cp) {
     <div class="chips">${chip('r','all','Every rarity')}${rar.map(t => chip('r', t, t[0].toUpperCase() + t.slice(1))).join('')}</div>`;
 }
 function evOddsHTML(cards, crs = []) {
-  const EW = {apex: 0.8, mythic: 1, legendary: 3, epic: 9, rare: 22, uncommon: 45, common: 80}, hc = S.odds?.holo_chance ?? 1 / 12;
+  const EW = {apex: 1.2, mythic: 1.6, legendary: 3, epic: 9, rare: 22, uncommon: 45, common: 80}, hc = S.odds?.holo_chance ?? 1 / 12;
   const tbl = (cards, head) => { const tot = cards.reduce((s, l) => s + (EW[l.info?.rarity] || 80), 0); if (!tot) return '';
   const one = x => x >= 1 ? '1 in 1' : '1 in ' + fmt(Math.round(1 / x));
   const rows = TIERS.map(t => { const lv = cards.filter(l => l.info?.rarity === t); if (!lv.length) return '';
@@ -3208,13 +3208,13 @@ async function renderEvent(page = 'packs') {
   </div></div>` : ''}
   <div class="panel"><h2>Rewards · <span class="muted" style="font-weight:600">${st(e.score)}</span></h2>
     <div class="evbar"><i style="width:${Math.min(100, e.score / maxAt * 100)}%"></i></div>
-    <div class="evtrack">${e.rewards.map((r, i) => `<div class="evstep ${i < e.claimed ? 'done' : i === e.claimed ? 'next' : ''}" ${r.card && S.byKey[r.card] ? `data-rcard="${esc(r.card)}" style="cursor:pointer" title="See the card and who has it"` : ''}>${r.card && S.byKey[r.card] ? `<div style="width:58px;flex:none">${cardHTML(S.byKey[r.card], {mini: true, missing: i >= e.claimed})}</div>` : ''}<b style="min-width:84px">${fmtS(r.at)} ★${r.card ? `<br><span class="muted" style="font-size:11px;font-weight:600">${(() => { const n = S.board.filter(b => b.owned.some(o => o[0] === r.card)).length; return n ? `${n} ${n === 1 ? 'player has' : 'players have'} it` : 'nobody yet'; })()}</span>` : ''}</b><span style="flex:1">${evRewardText(r, i)}${r.card && S.byKey[r.card]?.tier === 'eventreward' ? `<br><span class="muted" style="font-size:12px">Main game: +${fmt(S.byKey[r.card].points)} pts + ${Math.round(rewardShare(S.byKey[r.card]) * 100)}% of your best level card${(() => { const b = bestCardVal(); return b ? ` (= +${fmt(Math.round(S.byKey[r.card].points + b * rewardShare(S.byKey[r.card])))} pts for you right now)` : ''; })()}</span>` : ''}</span>
+    <div class="evtrack">${e.rewards.map((r, i) => `<div class="evstep ${i < e.claimed ? 'done' : i === e.claimed ? 'next' : ''}" ${r.card && S.byKey[r.card] ? `data-rcard="${esc(r.card)}" style="cursor:pointer" title="See the card and who has it"` : ''}>${r.card && S.byKey[r.card] ? `<div style="width:58px;flex:none">${cardHTML(S.byKey[r.card], {mini: true, missing: i >= e.claimed})}</div>` : ''}<b style="min-width:84px">${fmtS(r.at)} ★${r.card ? `<br><span class="muted" style="font-size:11px;font-weight:600">${(() => { const n = S.board.filter(b => b.owned.some(o => o[0] === r.card)).length; return n ? `${n} ${n === 1 ? 'player has' : 'players have'} it` : 'nobody yet'; })()}</span>` : ''}</b><span style="flex:1">${evRewardText(r, i)}${r.card && S.byKey[r.card]?.tier === 'eventreward' ? `<br><span class="muted" style="font-size:12px">Main game: +${fmt(S.byKey[r.card].points)} pts${rewardShare(S.byKey[r.card]) ? ` + ${Math.round(rewardShare(S.byKey[r.card]) * 100)}% of your best level card${(() => { const b = bestCardVal(); return b ? ` (= +${fmt(Math.round(S.byKey[r.card].points + b * rewardShare(S.byKey[r.card])))} pts for you right now)` : ''; })()}` : ' (flat bonus)'}</span>` : ''}</span>
       ${i < e.claimed ? '<span class="sdone">✓ Claimed</span>' : i === e.claimed && e.score >= r.at ? '<button class="btn primary sm" id="evClaim">Claim</button>' : ''}</div>`).join('')}</div>
     ${e.top_card && S.byKey[e.top_card] ? (() => { const tc = S.byKey[e.top_card], lead = boardRows().map(r => ({r, s: evInfo(r.owned, r.ev_claims || []).total})).sort((a, b) => b.s - a.s)[0];
       return `<div class="evstep" data-rcard="${esc(e.top_card)}" style="cursor:pointer;border-color:#ef444488;box-shadow:0 0 14px #ef444433"><div style="width:58px;flex:none">${cardHTML(tc, {mini: true, missing: !ownership(S.myCards)[e.top_card]})}</div>
         <b style="min-width:84px;color:#fca5a5">#1 at the end</b><span style="flex:1"><b>${esc(tc.name)} card</b> · only the player with the most Stars when the event ends gets it${lead && lead.s > 0 ? ` · leading now: <b>${esc(lead.r.username)}</b>` : ''}
-        <br><span class="muted" style="font-size:12px">Main game: +${fmt(tc.points)} pts + ${Math.round(rewardShare(tc) * 100)}% of your best level card</span></span></div>`; })() : ''}
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Reward cards are yours forever. In the main game each one adds points plus a share of your best level card (all 5 together = a whole extra copy of your best card), so they grow as your collection does. In this event each one also makes your event pack timers 1 min faster.</p></div>
+        <br><span class="muted" style="font-size:12px">Main game: +${fmt(tc.points)} pts${rewardShare(tc) ? ` + ${Math.round(rewardShare(tc) * 100)}% of your best level card` : ' (flat bonus)'}</span></span></div>`; })() : ''}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Reward cards are yours forever. In the main game each one adds a flat points bonus. In this event each one also makes your event pack timers 1 min faster.</p></div>
   <div class="panel"><div class="row between"><h2 style="margin:0">Collection progress</h2><a href="#/event/collection">Open collection →</a></div>
     <div class="bar"><i style="width:${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%;background:linear-gradient(90deg,#dc2626,#f87171)"></i></div>
     <div class="stats six" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${(owned / Math.max(cards.length, 1) * 100).toFixed(1)}%</b><span class="muted">Collected</span></div>
