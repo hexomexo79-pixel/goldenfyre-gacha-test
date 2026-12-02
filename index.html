@@ -834,9 +834,9 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .mstats{grid-template-columns:repeat(4,1fr)}.mstats .stat b small{font-size:.55em;color:var(--muted);font-weight:700;margin-left:2px}
 @media (max-width:700px){.mstats{grid-template-columns:repeat(2,1fr)}}
 /* blurred picture behind panels */
-.bgimg{position:relative;isolation:isolate;overflow:hidden}
-.bgimg::before{content:"";position:absolute;inset:-12px;z-index:-1;background:var(--bgi,none) center/cover no-repeat;filter:blur(4px);opacity:.5;pointer-events:none}
-.bgimg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d0b10f0 0%,#0d0b10c8 45%,#0d0b1080 100%);pointer-events:none}
+.bgimg{position:relative;isolation:isolate;overflow:hidden;background:#000}
+.bgimg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bgi,none) center/cover no-repeat;opacity:.38;pointer-events:none}
+.bgimg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000c 0%,#0006 50%,#0000 100%);pointer-events:none}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
