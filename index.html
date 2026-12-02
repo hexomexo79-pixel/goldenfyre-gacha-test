@@ -792,6 +792,44 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .srew.done{color:var(--sc);font-weight:900;font-size:20px;cursor:default}
 .rkrow.focus{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.schip.ready,.srew.ready,.sc-recycle .sbar2 i{animation:none}}
+/* special: stat cards (one colour, diagonal lines, a symbol; always locked) */
+.card.statc{--sc:#e5484d;--frame:var(--sc);border:4px solid var(--rk,#ffffff40);border-radius:13px;padding:10px;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#fff;
+  background:repeating-linear-gradient(-45deg,#ffffff14 0 9px,#0000 9px 22px),linear-gradient(160deg,var(--sc),color-mix(in srgb,var(--sc) 45%,#000))}
+.card.statc.sc-alchemy{--sc:#22c55e}.card.statc.sc-recycle{--sc:#3b82f6}.card.statc.sc-packs{--sc:#e5484d}
+.card.statc.r1{--rk:#dfe5ec}.card.statc.r2{--rk:#7dd3fc}.card.statc.r3{--rk:#ffd36b}.card.statc.r4{--rk:#ff6b6b}
+.card.statc.r5{border-color:transparent;background:repeating-linear-gradient(-45deg,#ffffff14 0 9px,#0000 9px 22px) padding-box,linear-gradient(160deg,var(--sc),color-mix(in srgb,var(--sc) 45%,#000)) padding-box,linear-gradient(120deg,#ff4d4d,#ffd36b,#3fca6b,#3f82f0,#a463f2) border-box}
+.stc-top{display:flex;width:100%;justify-content:space-between;align-items:center}
+.stc-rank{font-weight:900;font-size:clamp(10px,9cqw,15px);text-transform:uppercase;letter-spacing:1px;background:#0006;border-radius:999px;padding:1px 9px}
+.stc-lock{font-size:clamp(10px,8cqw,14px);background:#0006;border-radius:999px;padding:1px 5px}
+.stc-sym{flex:1;display:grid;place-items:center;width:62%}.stc-sym svg{width:100%;height:auto;color:#fff;filter:drop-shadow(0 3px 8px #0006)}
+.stc-name{font-weight:900;font-size:clamp(12px,12cqw,22px);text-shadow:0 2px 6px #0008}
+.stc-pts{margin-top:6px;width:100%;text-align:center;background:#000a;border-radius:8px;font-weight:800;font-size:clamp(9px,8cqw,13px);padding:1px 0}
+.card.statc.mini{padding:5px;border-width:2px}.card.statc.mini .stc-name{font-size:10px}.card.statc.missing{filter:grayscale(1) brightness(.5)}
+.card.statc .shine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;mix-blend-mode:overlay;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#fff9,#0000 55%)}
+.card.statc.tilt{transition:none;transform:perspective(800px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) scale(1.04)}.card.statc.tilt .shine{opacity:1}
+.stmini{display:grid;place-items:center;width:34px;height:40px;border-radius:6px;border:2px solid var(--rk,#ffffff55);color:#fff;
+  background:repeating-linear-gradient(-45deg,#ffffff1a 0 4px,#0000 4px 9px),var(--sc)}.stmini svg{width:72%}
+.stmini.sc-packs{--sc:#e5484d}.stmini.sc-alchemy{--sc:#22c55e}.stmini.sc-recycle{--sc:#3b82f6}
+.stmini.r1{--rk:#dfe5ec}.stmini.r2{--rk:#7dd3fc}.stmini.r3{--rk:#ffd36b}.stmini.r4{--rk:#ff6b6b}.stmini.r5{--rk:#ff6bd5}
+.srew{width:auto;height:auto;padding:3px}.srew.done{padding:3px}
+.schips{grid-template-columns:repeat(5,1fr)}.schip b{font-size:13px}.schip span{font-size:9px}
+.sicon{color:var(--sc)}.sicon svg{fill:currentColor}
+.srank.t1{color:#dfe5ec}.srank.t2{color:#7dd3fc;text-shadow:0 0 14px #7dd3fc55}.srank.t3{color:#ffd36b;text-shadow:0 0 14px #ffd36b66}.srank.t4{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b66;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+.srank.t5{background:linear-gradient(90deg,#ff4d4d,#ffd36b,#3fca6b,#3f82f0,#a463f2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ttl.t2{color:#7dd3fc}.ttl.t3{color:#ffd36b}.ttl.t4{color:#ff6b6b;background:none;border-color:currentColor}
+.ttl.t5{color:#fff;border-color:#ffffff80;background:linear-gradient(90deg,#ff4d4d55,#ffd36b55,#3fca6b55,#3f82f055,#a463f255)}
+/* no thumbnail: blended colour behind the card */
+.card.nd .ndart.noart .na{filter:saturate(.9) brightness(.7)}
+.card.nd .ndart.noart .nm2{opacity:.6}
+/* Main: one scrolling row */
+.nearrow{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 10px;margin-top:4px;scroll-snap-type:x proximity}
+.nearitem{flex:0 0 300px;scroll-snap-align:start}.nearitem .sets,.nearitem .crows,.nearitem .csmall{display:block;margin:0}
+.nearitem .stile,.nearitem .crow{height:100%;margin:0}
+@media (max-width:600px){.nearitem{flex-basis:260px}}
+.findrow{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 8px}
+.find{flex:0 0 132px;cursor:pointer;text-align:center}.find .codds{display:none}.find .fcap{font-size:11.5px;margin-top:5px;color:var(--muted)}.find .fcap b{color:var(--text)}
+.find.f2,.find.f3,.find.f4{flex-basis:160px}
+.find.f2 .card{box-shadow:0 0 18px #e5484d88}.find.f3 .card{box-shadow:0 0 22px #ffd36baa,0 0 40px #3f82f055}.find.f4 .card{box-shadow:0 0 24px #ffd36bcc}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
@@ -1268,9 +1306,16 @@ function thumb(l) {
 }
 function cardHTML(l, o = {}) {
   if (!l) return '';
+  if (l.tier === 'stat') {   // special stat card: one colour, diagonal lines, the stat's symbol; always locked
+    const k = l.info?.stat, n = +l.info?.rank || 1, st = STATS.find(x => x.key === k);
+    return `<div class="card statc sc-${esc(k)} r${n} ${o.mini ? 'mini' : ''} ${o.missing ? 'missing' : ''}" data-key="${esc(l.key)}" data-name="${esc(l.name)}" ${o.id ? `data-id="${o.id}"` : ''}>
+      <div class="stc-top"><span class="stc-rank">${esc(TITLE_TIERS[n - 1] || '')}</span><span class="stc-lock" title="Stat cards are always locked">🔒</span></div>
+      <div class="stc-sym">${STAT_SYM[k] || ''}</div>
+      <div class="stc-name">${esc(st ? st.who : l.name)}</div>${o.mini ? '' : `<div class="stc-pts">+${fmt(l.points)} pts</div>`}<div class="shine"></div></div>`;
+  }
   const cls = ['card', l.tier === 'uplayer' ? 't-unverified t-uplayer' : l.tier === 'event' ? 't-' + (l.info?.rarity || 'common') + ' ev' : l.tier === 'eventreward' ? 't-legendary evr' : 't-' + l.tier, l.tier === 'player' ? 'pr-' + pInfo(l).rarity : '', o.holo || o.golden || l.tier === 'unverified' || l.tier === 'uplayer' ? 'holo' : '', o.golden ? 'golden' : '', o.missing ? 'missing' : '', o.mini ? 'mini' : '', o.sel ? 'sel' : ''].join(' ');
   const glow = l.rank && l.rank <= 40 ? ((41 - l.rank) / 40).toFixed(2) : 0;
-  const nd = (!o.mini || l.tier === 'eventreward') && !['player', 'uplayer'].includes(l.tier) && !!artUrl(l);
+  const nd = (!o.mini || l.tier === 'eventreward') && !['uplayer', 'unverified'].includes(l.tier);
   return `<div class="${cls}${nd ? ' nd' : ''}${l.info?.event && (l.tier === 'event' || l.tier === 'eventreward') ? ' evid-' + esc(l.info.event) : ''}" style="--gl:${glow}" data-key="${esc(l.key)}" data-name="${esc(l.name)}" ${o.id ? `data-id="${o.id}"` : ''}>${nd ? ndArt(l) : ''}
     <div class="ctop"><span class="rank">${l.tier === 'event' ? (l.info?.kind === 'player' ? '◆' : '◆ #' + evRank(l)) : l.tier === 'eventreward' ? '◆' : l.tier === 'unverified' || l.tier === 'uplayer' ? '1 of 1' : l.tier === 'player' ? '★' : l.rank ? '#' + l.rank : '—'}</span><span class="tag">${l.tier === 'event' ? (l.info?.kind === 'player' ? '★ ' : '') + (l.info?.rarity || '') : l.tier === 'eventreward' ? 'event reward' : l.tier === 'uplayer' ? 'player???' : l.tier === 'unverified' ? 'unverified' : l.tier === 'player' ? 'player · ' + pInfo(l).rarity : l.rank ? l.tier : 'vaulted'}</span></div>
     <div class="thumb">${thumb(l)}${l.tier === 'event' ? `<div class="evband">◆ ${l.info?.kind === 'player' ? 'event creator' : 'event card'}</div>` : l.tier === 'eventreward' ? '<div class="evband">◆ event reward</div>' : ''}</div>
@@ -1298,7 +1343,7 @@ function stackHTML(l, copies, opts = {}) {
     for (let i = layers - 1; i >= 1; i--) h += `<div class="hit" data-li="${i}" style="top:${(layers - 1 - i) * step}px;height:${step}px"></div>`;
     h += `<div class="hit" data-li="0" style="top:${(layers - 1) * step}px;bottom:0"></div>`;
   }
-  if (!opts.trade && copies.some(c => c.locked)) h += `<div class="lockic" title="Locked">🔒</div>`;
+  if (!opts.trade && l.tier !== 'stat' && copies.some(c => c.locked)) h += `<div class="lockic" title="Locked">🔒</div>`;
   if (opts.hd) h += `<div class="hdbadge">✦ 3 → 1 holo pack</div>`;
   if (copies.length > 5) h += `<div class="many">${copies.length}×</div>`;
   else if (copies.length > 1 && opts.trade) h += `<div class="cnt">${copies.length}×</div>`;
@@ -1314,8 +1359,14 @@ function copiesOf(cards) {   // {key: [{id, holo}] holos first}
 // v18: full-art card layers + event card info
 function untilTxt(iso, secs) { let d = Math.max(0, Math.floor((new Date(iso) - new Date()) / 1000)); const h = Math.floor(d / 3600), m = Math.floor(d % 3600 / 60), sc = d % 60;
   return secs ? `${h}:${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')}` : h ? `${h}h ${m}m` : `${m}m`; }
-function artUrl(l) { return !l ? '' : l.image ? l.image : l.video_id ? `https://i.ytimg.com/vi/${l.video_id}/mqdefault.jpg` : ''; }
-function ndArt(l) { const u = artUrl(l); return u ? `<div class="ndart" style="--img:url('${esc(u)}')"><i class="na"></i><i class="nm2"></i><i class="ns"></i></div><div class="shine"></div>` : ''; }
+function artUrl(l) { if (!l) return ''; if (l.image) return l.image; if (l.video_id) return `https://i.ytimg.com/vi/${l.video_id}/mqdefault.jpg`;
+  if (l.tier === 'player') return PLAYER_ICONS[ckey(l.name)] || CFG.CREATOR_ICONS[ckey(l.name)] || '';
+  if (l.tier === 'event' && l.info?.kind === 'player') return pfpOf(l.name) || '';
+  return ''; }
+function ndArt(l) { const u = artUrl(l);
+  let bg = u ? `url('${esc(u)}')` : '';
+  if (!u) { const g = NAME_GRADS[ckey(l.name)], hu = hueOf(ckey(l.name)); bg = g ? `linear-gradient(135deg,${g.join(',')})` : `linear-gradient(135deg,hsl(${hu} 70% 42%),hsl(${(hu + 70) % 360} 65% 22%))`; }
+  return `<div class="ndart ${u ? '' : 'noart'}" style="--img:${bg}"><i class="na"></i><i class="nm2"></i><i class="ns"></i></div><div class="shine"></div>`; }
 function upInfoHTML(l) {
   const i = l.info || {}; if (!i.status) return '';
   const sc = {'Verified': 's-ver', 'Verifying': 's-ing', 'Open verification': 's-open'}[i.status] || '';
@@ -1414,7 +1465,7 @@ function ownerStripHTML(key) {
   const gold = rows.find(x => x.g), single = ['unverified', 'uplayer'].includes(l.tier);
   return `<div class="ostrip">
     ${f ? `<div class="ofirst">★ First pulled by <b>${esc(f.username || '?')}</b> · ${new Date(f.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}${f.golden ? ' · golden!' : f.holo ? ' · holo!' : ''}</div>` : cur && S.evFirsts ? '<div class="ofirst none">Nobody has pulled this yet. Be the first!</div>' : ''}
-    ${single ? grp('', 'Owner', rows, x => x.n + x.h + x.g) : `${S.me.golden_cards || gold ? `<div class="ogold ${gold ? '' : 'none'}">${gold ? `${avatarHTML(gold.r, 30)}<div>★ <b>The only golden ${esc(l.name)}</b><br><span>owned by <a href="javascript:void 0" data-ou="${esc(gold.r.username)}">${esc(gold.r.username)}</a></span></div>` : `<div>★ The golden ${esc(l.name)} hasn't been found yet</div>`}</div>` : ''}
+    ${single ? grp('', 'Owner', rows, x => x.n + x.h + x.g) : `${(S.me.golden_cards && !['stat', 'eventreward'].includes(l.tier)) || gold ? `<div class="ogold ${gold ? '' : 'none'}">${gold ? `${avatarHTML(gold.r, 30)}<div>★ <b>The only golden ${esc(l.name)}</b><br><span>owned by <a href="javascript:void 0" data-ou="${esc(gold.r.username)}">${esc(gold.r.username)}</a></span></div>` : `<div>★ The golden ${esc(l.name)} hasn't been found yet</div>`}</div>` : ''}
     ${grp('h', '✦ Holo', rows.filter(x => x.h), x => x.h)}${grp('n', 'Normal', rows.filter(x => x.n), x => x.n)}
     <div class="omade muted" data-made="${esc(key)}"></div>`}</div>`;
 }
@@ -1488,26 +1539,26 @@ function showLevel(key) {
     document.body.appendChild(m); fillMade(m); return;
   }
   m.innerHTML = `<div class="box">${cardHTML(l, {holo: own && own.holo, golden: own && own.golden, serial: bestCopy(key)?.serial})}${ownerStripHTML(key)}
-    <p><b>${esc(l.name)}</b>: ${l.tier === 'event' ? `◆ EVENT ${l.info?.kind === 'player' ? 'CREATOR' : 'CARD'} · ${esc((l.info?.rarity || '').toUpperCase())}${l.info?.creator ? ` · #${l.info.order}` : `<br><span class="muted">${esc(l.info?.desc || '')}</span>`}` : l.tier === 'eventreward' ? `◆ EVENT REWARD CARD<br><span class="muted">${esc(l.info?.desc || '')}</span>` : l.tier === 'unverified' ? `UNVERIFIED · only 1 exists${l.info && l.info.placement ? ' · expected ' + esc(l.info.placement) : ''}${l.info && l.info.layout ? `<br><span class="muted">Layout ${esc(l.info.layout)} · Deco ${esc(l.info.deco || '?')} · Verifying ${esc(l.info.verify || '?')}</span>` : ''}${ABILITIES[l.key] ? `<br><b class="abil">✦ ${esc(ABILITIES[l.key].name)}</b> (${esc(ABILITIES[l.key].who)}): ${esc(ABILITIES[l.key].desc)}` : ''}${unvOwner(l.key) ? `<br>Owned by <b>${esc(unvOwner(l.key))}</b>` : '<br><span class="muted">Not found yet</span>'}` : l.rank ? `#${l.rank} on the list, ${l.tier.toUpperCase()}` : 'no longer on the list (vaulted)'}<br>
-    ${l.tier === 'event' || l.tier === 'eventreward' ? '' : `<span class="muted">Created by ${esc(creatorsOf(l).join(', ') || '?')} · Verified by ${esc(l.verifier || '?')}</span>`}</p>
+    <p><b>${esc(l.name)}</b>: ${l.tier === 'event' ? `◆ EVENT ${l.info?.kind === 'player' ? 'CREATOR' : 'CARD'} · ${esc((l.info?.rarity || '').toUpperCase())}${l.info?.creator ? ` · #${l.info.order}` : `<br><span class="muted">${esc(l.info?.desc || '')}</span>`}` : l.tier === 'eventreward' ? `◆ EVENT REWARD CARD<br><span class="muted">${esc(l.info?.desc || '')}</span>` : l.tier === 'stat' ? `✦ SPECIAL · STAT CARD 🔒<br><span class="muted">Always locked. Ranking up replaces it with the next one.</span>` : l.tier === 'unverified' ? `UNVERIFIED · only 1 exists${l.info && l.info.placement ? ' · expected ' + esc(l.info.placement) : ''}${l.info && l.info.layout ? `<br><span class="muted">Layout ${esc(l.info.layout)} · Deco ${esc(l.info.deco || '?')} · Verifying ${esc(l.info.verify || '?')}</span>` : ''}${ABILITIES[l.key] ? `<br><b class="abil">✦ ${esc(ABILITIES[l.key].name)}</b> (${esc(ABILITIES[l.key].who)}): ${esc(ABILITIES[l.key].desc)}` : ''}${unvOwner(l.key) ? `<br>Owned by <b>${esc(unvOwner(l.key))}</b>` : '<br><span class="muted">Not found yet</span>'}` : l.rank ? `#${l.rank} on the list, ${l.tier.toUpperCase()}` : 'no longer on the list (vaulted)'}<br>
+    ${['event', 'eventreward', 'stat'].includes(l.tier) ? '' : `<span class="muted">Created by ${esc(creatorsOf(l).join(', ') || '?')} · Verified by ${esc(l.verifier || '?')}</span>`}</p>
     ${key === 'EVENTREWARD_kryptos' && !own ? '<p class="kryhint">goldenfyre-gacha/#/vohhyhv</p>' : ''}
     ${l.tier === 'event' ? upInfoHTML(l) : ''}
     <p>You own: <b>${own ? own.count : 0}</b> ${own && own.holo ? `(${own.holo} holo)` : ''}<br>
     <span class="muted">${l.tier === 'event' && l.info?.kind === 'player' ? (() => { const om = {}; for (const [k, x] of Object.entries(ownership(S.myCards))) om[k] = {holo: !!x.holo, golden: !!x.golden};
-      const m = own?.golden ? 4 : own?.holo ? 2 : 1; return `+${fmtS(CREATOR_BASE)} ★, plus +50% Stars on ${esc(l.name)}'s levels you own (holo doubles both, golden ×4) · ${own ? 'now' : 'would give'} +${fmtS(evCreatorBoost(l, om, m))} ★ · ${cardOdds(l)}`; })() : l.tier === 'event' ? `Worth ${fmtS(l.points)} ★ Stars, ${fmtS(l.points * evMult(l, {holo: 1}))} ★ as holo${S.me.golden_cards ? `, ${fmtS(l.points * evMult(l, {golden: 1}))} ★ golden` : ''} · ${cardOdds(l)}` : l.tier === 'eventreward' ? (key === 'EVENTREWARD_kryptos' ? `Worth ${fmt(l.points)} pts in the main game` : `Worth ${fmt(l.points)} pts + ${Math.round(rewardShare(l) * 100)}% of your best level card in the main game, and makes event timers 1 min faster`) : `Worth ${fmt(l.points)} pts, or ${fmt(l.points * RULES.holoMult)} as holo`}${S.me.golden_cards && l.rank ? `, ${fmt(l.points * RULES.goldMult)} golden` : ''}</span>
+      const m = own?.golden ? 4 : own?.holo ? 2 : 1; return `+${fmtS(CREATOR_BASE)} ★, plus +50% Stars on ${esc(l.name)}'s levels you own (holo doubles both, golden ×4) · ${own ? 'now' : 'would give'} +${fmtS(evCreatorBoost(l, om, m))} ★ · ${cardOdds(l)}`; })() : l.tier === 'event' ? `Worth ${fmtS(l.points)} ★ Stars, ${fmtS(l.points * evMult(l, {holo: 1}))} ★ as holo${S.me.golden_cards ? `, ${fmtS(l.points * evMult(l, {golden: 1}))} ★ golden` : ''} · ${cardOdds(l)}` : l.tier === 'stat' ? `Worth ${fmt(l.points)} pts in the main game` : l.tier === 'eventreward' ? (key === 'EVENTREWARD_kryptos' ? `Worth ${fmt(l.points)} pts in the main game` : `Worth ${fmt(l.points)} pts + ${Math.round(rewardShare(l) * 100)}% of your best level card in the main game, and makes event timers 1 min faster`) : `Worth ${fmt(l.points)} pts, or ${fmt(l.points * RULES.holoMult)} as holo`}${S.me.golden_cards && l.rank ? `, ${fmt(l.points * RULES.goldMult)} golden` : ''}</span>
     ${S.me.golden_cards && l.rank ? `<br><span class="muted">${goldOwner(key) ? `★ Golden owned by <b class="goldtxt">${esc(goldOwner(key))}</b>` : '★ Golden not found yet'}</span>` : ''}</p>
     ${l.video_id ? `<p><a href="https://youtu.be/${esc(l.video_id)}" target="_blank" rel="noopener">${l.tier === 'event' ? 'Watch showcase' : 'Watch verification'} ↗</a></p>` : ''}
     ${own ? `<div class="locks"><div class="label" style="margin-bottom:6px">Your copies · locked ones can't be traded</div>${S.myCards.filter(c => c.level_key === key).sort((a, b) => !!b.golden - !!a.golden || b.holo - a.holo || (a.serial || 1e9) - (b.serial || 1e9)).map((c, i) =>
-      `<button class="btn sm lockb ${c.locked ? 'on' : ''}" data-lock="${c.id}">${c.locked ? '🔒' : '🔓'} ${c.serial || c.golden ? serialTxt(c, true) : `Copy ${i + 1}${c.holo ? ' ✦' : ''}`}</button>`).join('')}</div>` : ''}
+      (l.tier === 'stat' ? `<span class="btn sm lockb on" style="cursor:default">🔒 ${serialTxt(c, true) || 'Locked'} · always locked</span>` : `<button class="btn sm lockb ${c.locked ? 'on' : ''}" data-lock="${c.id}">${c.locked ? '🔒' : '🔓'} ${c.serial || c.golden ? serialTxt(c, true) : `Copy ${i + 1}${c.holo ? ' ✦' : ''}`}</button>`)).join('')}</div>` : ''}
     ${own && S.me.holo_dupe_packs && !['unverified', 'player', 'uplayer', 'eventreward'].includes(l.tier) && (l.tier !== 'event' || l.info?.event === S.event?.id) && S.myCards.filter(c => c.level_key === key && c.holo && !c.golden).length >= 3 ? (() => {
       const hn = S.myCards.filter(c => c.level_key === key && c.holo && !c.golden && !c.locked).length;
       const tot = S.myCards.filter(c => c.level_key === key && c.holo && !c.golden).length;
       return `<div style="margin-top:12px"><button class="btn sm ${hn >= 3 ? 'primary' : ''}" id="hdTrade" ${hn >= 3 ? '' : 'disabled'}>✦ Trade 3 holos for 1 holo ${l.tier === 'event' ? (l.info?.kind === 'player' ? 'creator ' : 'event ') : ''}pack</button>
         <div class="muted" style="font-size:12px;margin-top:4px">${hn < 3 ? `Needs 3 unlocked holos (you have ${hn})` : tot - 3 > 0 ? `You'll have ${tot - 3} holo left after this` : `⚠ You only have 3, so you won't have this holo anymore`}</div></div>`; })() : ''}
-    ${own && !['unverified', 'player', 'uplayer', 'eventreward'].includes(l.tier) ? (() => { const n = S.myCards.filter(c => c.level_key === key && !c.holo && !c.locked).length, need = craftCost(l.tier);
+    ${own && !['unverified', 'player', 'uplayer', 'eventreward', 'stat'].includes(l.tier) ? (() => { const n = S.myCards.filter(c => c.level_key === key && !c.holo && !c.locked).length, need = craftCost(l.tier);
       return `<div style="margin-top:12px"><button class="btn sm ${n >= need ? 'primary' : ''}" id="craft" ${n >= need ? '' : 'disabled'}>✦ Combine ${need} copies into a holo</button> <span class="muted" style="font-size:12px">${n}/${need} unlocked normal copies</span></div>`; })() : ''}
     ${ownersHTML(key)}
-    <div class="row" style="margin-top:12px;gap:8px"><button class="btn" onclick="this.closest('.modal').remove()">Close</button>${l.tier !== 'uplayer' && l.tier !== 'eventreward' ? `<button class="btn sm" style="margin-left:auto" onclick="suggestEdit('${esc(key)}')">✎ Suggest an edit</button>` : ''}</div></div>`;
+    <div class="row" style="margin-top:12px;gap:8px"><button class="btn" onclick="this.closest('.modal').remove()">Close</button>${!['uplayer', 'eventreward', 'stat'].includes(l.tier) ? `<button class="btn sm" style="margin-left:auto" onclick="suggestEdit('${esc(key)}')">✎ Suggest an edit</button>` : ''}</div></div>`;
   m.querySelectorAll('[data-tw]').forEach(b => b.onclick = () => { m.remove(); go(tradeBase() + '/new/' + encodeURIComponent(b.dataset.tw)); });
   const hb = m.querySelector('#hdTrade');
   if (hb) hb.onclick = async () => {   // (async so it can reload the event)
@@ -1621,10 +1672,14 @@ function oddsHTML() {
 }
 // ---------------- stats & titles (main game) ----------------
 const STATS = [
-  {key: 'packs', name: 'Unpacking', who: 'Unpacker', what: 'packs opened', tiers: [100, 500, 1500, 4000]},
-  {key: 'alchemy', name: 'Alchemy', who: 'Alchemist', what: 'holos crafted from dupes', tiers: [10, 40, 120, 300]},
-  {key: 'recycle', name: 'Recycling', who: 'Recycler', what: 'holo packs made from holo dupes', tiers: [5, 20, 60, 150]}];
-const TITLE_TIERS = ['Pro', 'Master', 'Grandmaster', 'Legend'], TITLE_PACKS = [2, 4, 8, 15];
+  {key: 'packs', name: 'Unpacking', who: 'Unpacker', what: 'packs opened', tiers: [100, 300, 800, 2000, 5000]},
+  {key: 'alchemy', name: 'Alchemy', who: 'Alchemist', what: 'holos crafted', tiers: [10, 30, 80, 200, 500]},
+  {key: 'recycle', name: 'Recycling', who: 'Recycler', what: 'holo packs recycled', tiers: [5, 15, 40, 100, 250]}];
+const TITLE_TIERS = ['Pro', 'Expert', 'Master', 'Grandmaster', 'Legend'], STAT_PTS = [300, 800, 2000, 5000, 12000];
+const STAT_SYM = {
+  packs: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M9 21h30v18a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z M9 21l-5-8 14-2 5 7z M39 21l5-8-14-2-5 7z M24 2l7 8h-4.5v7h-5v-7H17z"/></svg>',
+  alchemy: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M18 4h12v4h-2.5v10.5l10 17.5A4.5 4.5 0 0 1 33.6 43H14.4a4.5 4.5 0 0 1-3.9-7L20.5 18.5V8H18z"/><path fill="#0004" d="M14 33h20l2.6 4.4a2 2 0 0 1-1.7 3H13.1a2 2 0 0 1-1.7-3z"/></svg>',
+  recycle: '<svg viewBox="0 0 48 48"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M29.56 6.88A18.0 18.0 0 0 1 41.96 22.74L45.75 22.48L37.16 28.79L30.18 23.57L33.98 23.30A10.0 10.0 0 0 0 27.09 14.49Z M36.04 37.38A18.0 18.0 0 0 1 16.11 40.18L14.44 43.59L13.28 33.00L21.28 29.57L19.62 32.99A10.0 10.0 0 0 0 30.69 31.43Z M6.39 27.74A18.0 18.0 0 0 1 13.93 9.08L11.81 5.93L21.57 10.21L20.53 18.86L18.41 15.71A10.0 10.0 0 0 0 14.22 26.08Z"/></svg>'};
 function titleTxt(t) { if (!t) return ''; const [k, n] = String(t).split(':'), st = STATS.find(x => x.key === k); return st && TITLE_TIERS[n - 1] ? TITLE_TIERS[n - 1] + ' ' + st.who : ''; }
 function titleHTML(t, cls = '') { const x = titleTxt(t); return x ? `<span class="ttl t${String(t).split(':')[1]} ${cls}">${esc(x)}</span>` : ''; }
 function statsPanel(st) {
@@ -1633,7 +1688,7 @@ function statsPanel(st) {
     ${STATS.map(x => { const v = S2[x.key] || 0, lv = +cl[x.key] || 0, nx = x.tiers[lv], prev = lv ? x.tiers[lv - 1] : 0;
       const pct = nx ? Math.min(100, (v - prev) / (nx - prev) * 100) : 100, ready = nx && v >= nx;
       return `<div class="strow"><div style="flex:1;min-width:220px"><div><b>${x.name}</b> ${lv ? titleHTML(x.key + ':' + lv) : '<span class="muted" style="font-size:12px">no title yet</span>'}</div>
-        <div class="muted" style="font-size:13px">${fmt(v)} ${x.what}${nx ? ` · next: <b>${TITLE_TIERS[lv]} ${x.who}</b> at ${fmt(nx)} (+${TITLE_PACKS[lv]} packs)` : ' · every title earned!'}</div>
+        <div class="muted" style="font-size:13px">${fmt(v)} ${x.what}${nx ? ` · next: <b>${TITLE_TIERS[lv]} ${x.who}</b> at ${fmt(nx)} (+${STAT_PTS[lv]} packs)` : ' · every title earned!'}</div>
         <div class="pbar stbar"><i class="t${Math.min(4, lv + 1)}" style="width:${pct}%"></i></div></div>
         ${ready ? `<button class="btn primary sm redeem" data-sclaim="${x.key}">Claim: ${TITLE_TIERS[lv]} ${x.who}</button>` : ''}</div>`; }).join('')}</div>`;
 }
@@ -1642,8 +1697,8 @@ function bindStats() {
   document.querySelectorAll('[data-sclaim]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { const r = await rpc('claim_title', {p_token: S.token, p_stat: b.dataset.sclaim}); setState(r.state);
-      celebrate(b, ['#cfd6e0', '#ffd36b', '#ff6b6b', '#ff6bd5'][r.level - 1], 0, `${titleTxt(b.dataset.sclaim + ':' + r.level)}! +${r.packs} packs`);
-      loadBoard(true).catch(() => {}); setTimeout(renderHome, 1700); }
+      celebrate(b, ['#dfe5ec', '#7dd3fc', '#ffd36b', '#ff6b6b', '#ff6bd5'][r.level - 1], 0, `${titleTxt(b.dataset.sclaim + ':' + r.level)}!`);
+      await loadMyCards(); loadBoard(true).catch(() => {}); setTimeout(() => { renderHome(); showLevel(r.card); }, 1500); }
     catch (er) { toast(er.message, true); b.disabled = false; }
   });
 }
@@ -1671,33 +1726,32 @@ function homeGoals(st, info, listed) {
     ${rows.length ? `<div class="grows">${rows.join('')}</div>` : ''}
   </div>
   ${st.stats ? statCards(st) : ''}
-  ${(() => { const list = S.holoView ? orderSets(info.sets).filter(x => !(x.holoDone && x.holoClaimed))
-      : info.sets.filter(x => !(x.done && x.claimed)).sort((a, b) => (b.done && !b.claimed) - (a.done && !a.claimed) || a.missing.length - b.missing.length || b.bonus - a.bonus);
-    return list.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Closest sets ${holoToggle()}</h2><a href="#/sets">All ${S.packs.length} sets →</a></div>${setCards(list.slice(0, 4))}</div>` : ''; })()}
-  ${(() => { const list = S.holoView ? orderCreators(info.creators.filter(x => !(x.holoDone && x.holoClaimed)))
-      : info.creators.filter(x => !(x.done && x.claimed)).sort((a, b) => (b.redeemable - a.redeemable) || (a.n - a.have) - (b.n - b.have) || b.nextGain - a.nextGain);
-    return list.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Closest creators ${holoToggle()}</h2><a href="#/creators">All creators →</a></div>${creatorBlocks(list.slice(0, 3))}</div>` : ''; })()}`;
+  ${(() => { const H = S.holoView;
+    const sets = info.sets.filter(x => H ? !(x.holoDone && x.holoClaimed) && x.holoHave > 0 : !(x.done && x.claimed) && x.have > 0)
+      .map(x => ({k: 'set', x, ready: H ? x.holoDone && !x.holoClaimed : x.done && !x.claimed, left: H ? x.p.level_keys.length - x.holoHave : x.missing.length}));
+    const crs = info.creators.filter(x => H ? !(x.holoDone && x.holoClaimed) && x.holoHave > 0 : !(x.done && x.claimed) && x.have > 0)
+      .map(x => ({k: 'cr', x, ready: H ? x.holoDone && !x.holoClaimed : x.redeemable, left: H ? x.n - x.holoHave : x.n - x.have}));
+    const all = [...sets, ...crs].sort((a, b) => b.ready - a.ready || a.left - b.left).slice(0, 10);
+    return all.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Almost complete ${holoToggle()}</h2><span><a href="#/sets">Sets →</a> &nbsp;<a href="#/creators">Creators →</a></span></div>
+      <div class="nearrow">${all.map(o => `<div class="nearitem">${o.k === 'set' ? setCards([o.x]) : creatorBlocks([o.x])}</div>`).join('')}</div></div>` : ''; })()}`;
 }
 // themed stat cards: Unpacking (red, torn pack), Alchemy (green, bubbling flask), Recycling (blue, spinning loop)
-const STAT_ICON = {
-  packs: '<svg viewBox="0 0 48 48"><path d="M10 6h28l-2 4 2 4-2 4 2 4v20H10V22l2-4-2-4 2-4z" fill="#ff5a5a"/><path d="M10 22h28" stroke="#3a0b10" stroke-width="2" stroke-dasharray="3 3"/><path d="M24 28l3 6h-6z M24 40l-3-6h6z" fill="#3a0b10"/></svg>',
-  alchemy: '<svg viewBox="0 0 48 48"><path d="M19 5h10v4h-2v10l11 19a4 4 0 0 1-3.5 6h-21A4 4 0 0 1 10 38l11-19V9h-2z" fill="none" stroke="#7dffb0" stroke-width="2.5"/><path d="M14 33h20l3.5 6a2 2 0 0 1-1.8 3H12.3a2 2 0 0 1-1.8-3z" fill="#3fdc7c"/><circle cx="21" cy="28" r="2" fill="#7dffb0"/><circle cx="27" cy="24" r="1.4" fill="#7dffb0"/></svg>',
-  recycle: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#6cb8ff" stroke-width="4" stroke-linecap="round"><path d="M24 8a16 16 0 0 1 14 8"/><path d="M40 28a16 16 0 0 1-12 12"/><path d="M16 39A16 16 0 0 1 8.5 22"/></g><path d="M40 10v9h-9z M22 44l-8-4 7-6z M5 25l5-8 4 8z" fill="#6cb8ff"/></svg>'};
+const STAT_ICON = STAT_SYM;
 const TIER_COL = ['#9aa0a8', '#dfe5ec', '#ffd36b', '#ff6b6b', 'rainbow'];
 function statCards(st) {
   const S2 = st.stats || {}, cl = S2.claims || {};
-  return `<div class="panel"><div class="row between"><h2 style="margin:0">Stats</h2><span class="muted" style="font-size:13px">Fill the bar to earn the next title · tap a reward to see who has it</span></div>
+  return `<div class="panel"><h2 style="margin:0">Stats</h2>
     <div class="scards">${STATS.map(x => { const v = S2[x.key] || 0, lv = +cl[x.key] || 0, nx = x.tiers[lv], prev = lv ? x.tiers[lv - 1] : 0;
       const pct = nx ? Math.max(0, Math.min(100, (v - prev) / (nx - prev) * 100)) : 100, ready = nx && v >= nx;
-      return `<div class="scard sc-${x.key}">${x.key === 'alchemy' ? '<i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>' : ''}
-        <div class="schead"><div class="sicon">${STAT_ICON[x.key]}</div><div style="flex:1;min-width:0"><div class="sname">${x.name}</div><div class="srank t${lv}">${lv ? TITLE_TIERS[lv - 1] : 'Unranked'}</div>
-          <div class="swho">${lv ? TITLE_TIERS[lv - 1] + ' ' + x.who : 'No title yet'}</div></div></div>
-        <div class="schips">${TITLE_TIERS.map((t, i) => `<button class="schip ${i < lv ? 'got' : i === lv && ready ? 'ready' : i === lv ? 'next' : ''}" data-sranks="${x.key}" data-tier="${i + 1}" title="${t}: ${fmt(x.tiers[i])} ${x.what}">
-          <b>+${TITLE_PACKS[i]}</b><span>${t === 'Grandmaster' ? 'G.Master' : t}</span></button>`).join('')}</div>
+      return `<div class="scard sc-${x.key}">
+        <div class="schead"><div class="sicon">${STAT_SYM[x.key]}</div><div><div class="sname">${x.name}</div><div class="srank t${lv}">${lv ? TITLE_TIERS[lv - 1] : 'Unranked'}</div></div></div>
+        <div class="schips">${TITLE_TIERS.map((t, i) => `<button class="schip ${i < lv ? 'got' : i === lv && ready ? 'ready' : i === lv ? 'next' : ''}" data-sranks="${x.key}" data-tier="${i + 1}" title="${t} ${x.who}: ${fmt(x.tiers[i])} ${x.what}">
+          <b>+${STAT_PTS[i] >= 1000 ? STAT_PTS[i] / 1000 + 'k' : STAT_PTS[i]}</b><span>${t === 'Grandmaster' ? 'G.Master' : t}</span></button>`).join('')}</div>
         <div class="sline"><div class="sbar2"><i style="width:${pct}%"></i><span>${fmt(v)}${nx ? ' / ' + fmt(nx) : ''} ${x.what}</span></div>
-          ${nx ? `<button class="srew ${ready ? 'ready' : ''}" ${ready ? `data-sclaim="${x.key}"` : `data-sranks="${x.key}" data-tier="${lv + 1}"`} title="${ready ? 'Claim' : 'Next reward'}: ${TITLE_TIERS[lv]} ${x.who}">${packHTML('normal', 'mini')}<b>+${TITLE_PACKS[lv]}</b></button>` : '<div class="srew done">✓</div>'}</div>
-        <div class="snext">${nx ? (ready ? `<b>${TITLE_TIERS[lv]} ${x.who}</b> is ready! Tap the reward to claim` : `Next: <b>${TITLE_TIERS[lv]}</b> at ${fmt(nx)} ${x.what}`) : 'Every title earned!'}</div></div>`; }).join('')}</div></div>`;
+          ${nx ? `<button class="srew ${ready ? 'ready' : ''}" ${ready ? `data-sclaim="${x.key}"` : `data-sranks="${x.key}" data-tier="${lv + 1}"`} title="${TITLE_TIERS[lv]} ${x.who} card">${statMini(x.key, lv + 1)}</button>` : `<div class="srew done">${statMini(x.key, lv)}</div>`}</div></div>`; }).join('')}</div></div>`;
 }
+// tiny stat card for reward buttons
+function statMini(key, n) { return `<span class="stmini sc-${key} r${n}">${STAT_SYM[key]}</span>`; }
 function showStatRanks(key, focus) {
   const x = STATS.find(s => s.key === key); if (!x) return;
   const S2 = S.me.stats || {}, v = S2[key] || 0, lv = +(S2.claims || {})[key] || 0;
@@ -1707,7 +1761,7 @@ function showStatRanks(key, focus) {
       <div class="muted" style="font-size:13px">You: <b style="color:var(--text)">${fmt(v)}</b> ${x.what} · ${lv ? `<b>${TITLE_TIERS[lv - 1]} ${x.who}</b>` : 'no title yet'}</div></div></div>
     ${TITLE_TIERS.map((t, i) => { const n = i + 1, need = x.tiers[i], hs = holders(n), got = lv >= n, here = lv === i, pc = Math.min(100, v / need * 100);
       return `<div class="rkrow ${got ? 'got' : ''} ${here ? 'here' : ''}"><div class="rkhead"><span class="srank t${n}" style="font-size:20px">${t}</span>
-          <span class="muted">${fmt(need)} ${x.what} · +${TITLE_PACKS[i]} packs</span><span class="spacer"></span>
+          <span class="muted">${fmt(need)} ${x.what} · card worth +${fmt(STAT_PTS[i])} pts</span><span class="spacer"></span>
           <b>${got ? '✓ Claimed' : v >= need ? 'Ready to claim!' : here ? `${fmt(need - v)} to go` : `${Math.floor(pc)}%`}</b></div>
         ${!got ? `<div class="pbar"><i style="width:${pc}%"></i></div>` : ''}
         <div class="rkwho">${hs.length ? hs.slice(0, 18).map(r => `<span title="${esc(r.username)}" data-ou="${esc(r.username)}" style="cursor:pointer">${avatarHTML(r, 26)}</span>`).join('') + ` <span class="muted" style="font-size:12px">${hs.length} ${hs.length === 1 ? 'player has' : 'players have'} this</span>` : '<span class="muted" style="font-size:12px">Nobody has this yet</span>'}</div></div>`; }).join('')}
@@ -1764,7 +1818,7 @@ function renderHome() {
         : `<div class="label">Next pack in</div><div style="font-size:34px;font-weight:900" id="timer">--:--</div>`}
       <div class="muted" style="font-size:12px;margin-top:4px">1 pack every ${fmtSecs(st.pack_secs || 600)}${st.holo_milestone ? ' ✦' : ''}</div></div>
       ${st.player_cards ? `<div>${st.next_player_at ? `<div class="label">Next player pack in</div><div style="font-size:34px;font-weight:900" id="ptimer">--:--</div>` : `<div class="full">PLAYER STORAGE FULL</div>`}
-      <div class="muted" style="font-size:12px;margin-top:4px">1 player pack every ${fmtSecs(st.player_secs || 1200)}${st.player_milestone ? ' ★' : ''} · sets give more</div></div>` : ''}
+      <div class="muted" style="font-size:12px;margin-top:4px">1 player pack every ${fmtSecs(st.player_secs || 1200)}${st.player_milestone ? ' ★' : ''}</div></div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px">
         <input class="field" id="code" placeholder="Have a code?" style="width:150px">
         <button class="btn sm" id="redeem">Redeem</button>
@@ -1773,16 +1827,14 @@ function renderHome() {
   </div>
   ${(() => { const xs = [['holo', st.holo_packs, 'Holo packs', 'every option is holo'], ['holo_player', st.player_cards ? st.holo_player_packs : 0, 'Holo player packs', 'every player is holo'],
       ['epic', st.epic_packs, 'Epic packs', 'Rare or better'], ['legendary', st.legendary_packs, 'Legendary packs', 'Epic or better']].filter(x => x[1] > 0);
-    return xs.length ? `<div class="xpacks">${xs.map(([k, n, t, d]) => `<div class="xp">${packHTML(k, 'mini')}<div><b>${n}</b> ${t}<div class="muted" style="font-size:12px">${d}</div></div><button class="btn primary sm" data-xopen="${k}">Open</button></div>`).join('')}</div>` : ''; })()}
+    return xs.length ? `<div class="xpacks">${xs.map(([k, n, t, d]) => `<div class="xp">${packHTML(k, 'mini')}<div><b>${n}</b> ${t}</div><button class="btn primary sm" data-xopen="${k}">Open</button></div>`).join('')}</div>` : ''; })()}
   </div>
   </div>
   ${homeGoals(st, info, listed)}
+  <details class="panel fold" id="feedFold"><summary><b>Community finds</b></summary><div class="findrow" id="rpulls"><span class="muted">Loading…</span></div></details>
   ${(() => { const u = S.levels.filter(l => l.tier === 'unverified'), up = S.levels.filter(l => l.tier === 'uplayer');
     const inner = uplayerPanel() + unverifiedPanel(); if (!inner) return '';
-    return `<details class="panel fold"><summary><b>Unverified cards</b> <span class="muted">${u.filter(l => unvOwner(l.key)).length}/${u.length} found${st.uplayers_total ? ` · secret players ${st.uplayers_found || 0}/${st.uplayers_total}` : ''}</span></summary>${inner}</details>`; })()}
-  <details class="panel fold" id="feedFold"><summary><b>Community</b> <span class="muted">recent trades & rare pulls</span></summary>
-    <div class="two"><div><h3>Recent trades</h3><div class="feed" id="rtrades"><span class="muted">Loading…</span></div></div>
-    <div><h3>Community rare pulls</h3><div class="feed" id="rpulls"><span class="muted">Loading…</span></div></div></div></details>`;
+    return `<details class="panel fold"><summary><b>Unverified cards</b> <span class="muted">${u.filter(l => unvOwner(l.key)).length}/${u.length} found${st.uplayers_total ? ` · secret players ${st.uplayers_found || 0}/${st.uplayers_total}` : ''}</span></summary>${inner}</details>`; })()}`;
   bindClaims(); bindStats();
   if ($('#resume')) $('#resume').onclick = resumePicks;
   $('#open1').onclick = () => openPacks('normal', 1);
@@ -2020,12 +2072,12 @@ function bindClaims() {
 }
 async function loadFeeds() {
   try {
-    const [tr, pu] = await Promise.all([rpc('recent_trades'), rpc('recent_pulls')]);
-    const ago = t => { const s = (Date.now() + S.clock - new Date(t)) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
-    if ($('#rtrades')) $('#rtrades').innerHTML = tr.length ? tr.map(t => `<div class="feeditem t-epic"><span><b>${esc(t.from_username)}</b> ⇄ <b>${esc(t.to_username)}</b> · ${t.offer_count} for ${t.request_count} card${t.request_count === 1 ? '' : 's'}</span><span class="spacer"></span><span class="muted">${ago(t.resolved_at)}</span></div>`).join('')
-      : `<span class="muted">No trades yet. <a href="#/trades">Find a trading partner</a></span>`;
-    if ($('#rpulls')) $('#rpulls').innerHTML = pu.length ? pu.map(p => `<div class="feeditem t-${p.tier} ${p.golden ? 'gfeed' : ''}"><span class="tt">${p.golden ? '★ GOLDEN' : (p.holo ? '✦ ' : '') + p.tier.toUpperCase()}</span><span><b>${esc(p.username || '?')}</b> pulled ${p.tier === 'player' ? '' : '#' + (p.rank ?? '—') + ' '}${esc(p.name)}${p.golden ? ' (golden!)' : p.holo ? ' (holo)' : ''}</span><span class="spacer"></span><span class="muted">${ago(p.pulled_at)}</span></div>`).join('')
-      : `<span class="muted">Nobody has pulled a Legendary or better yet.</span>`;
+    const pu = await rpc('recent_pulls');
+    const ago = t => { const s = (Date.now() + S.clock - new Date(t)) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd'; };
+    const lvl = p => p.golden ? 4 : p.tier === 'apex' ? 3 : p.tier === 'mythic' ? 2 : p.tier === 'legendary' || (p.tier === 'player' && p.holo) ? 1 : 0;
+    if ($('#rpulls')) $('#rpulls').innerHTML = pu.length ? pu.filter(p => S.byKey[p.level_key]).map(p => `<div class="find f${lvl(p)}" data-shk="${esc(p.level_key)}">
+        ${cardHTML(S.byKey[p.level_key], {holo: p.holo, golden: p.golden})}<div class="fcap"><b>${esc(p.username || '?')}</b> · ${ago(p.pulled_at)}${p.golden ? ' · <span class="goldtxt">GOLDEN</span>' : ''}</div></div>`).join('')
+      : `<span class="muted">Nothing rare pulled yet.</span>`;
   } catch (e) { console.warn(e); }
 }
 async function merge(target) {
@@ -2402,9 +2454,11 @@ function collectionGrid(cards) {
   if (f.tier === 'event') {   // event reward cards (count here) and event cards you own (they only count in their event)
     const rw = S.levels.filter(l => l.tier === 'eventreward' && (cp[l.key] || l.key === 'EVENTREWARD_kryptos' || S.levels.some(x => x.tier === 'event' && x.info?.event === l.info?.event && cp[x.key]) || l.info?.event === S.event?.id) && matchQ(l, f.q)).sort((a, b) => a.points - b.points);
     const ev = S.levels.filter(l => l.tier === 'event' && cp[l.key] && matchQ(l, f.q)).sort((a, b) => TIERS.indexOf(a.info?.rarity) - TIERS.indexOf(b.info?.rarity));
-    return (rw.length ? `<div class="label" style="margin:4px 0 8px">Reward cards · count in your score</div><div class="grid" style="row-gap:24px">${rw.map(l => cp[l.key] ? stackHTML(l, cp[l.key]) : cardHTML(l, {missing: true})).join('')}</div>` : '')
+    const stc = S.levels.filter(l => l.tier === 'stat' && cp[l.key] && matchQ(l, f.q));
+    return (stc.length ? `<div class="label" style="margin:4px 0 8px">Stat cards</div><div class="grid" style="row-gap:24px">${stc.map(l => stackHTML(l, cp[l.key])).join('')}</div>` : '')
+      + (rw.length ? `<div class="label" style="margin:18px 0 8px">Reward cards · count in your score</div><div class="grid" style="row-gap:24px">${rw.map(l => cp[l.key] ? stackHTML(l, cp[l.key]) : cardHTML(l, {missing: true})).join('')}</div>` : '')
       + (ev.length ? `<div class="label" style="margin:18px 0 8px">Event cards · only count in their event ${S.event ? '<a href="#/event/collection">(open event collection →)</a>' : ''}</div><div class="grid" style="row-gap:24px">${ev.map(l => stackHTML(l, cp[l.key])).join('')}</div>` : '')
-      || '<p class="muted">No event cards yet.</p>';
+      || '<p class="muted">No special cards yet.</p>';
   }
   if (f.tier === 'pholo') {   // every player: holo ones lit up, the rest grayed out
     const pl = S.levels.filter(l => l.tier === 'player' && S.me.player_cards && (!l.info?.retired || cp[l.key]) && matchQ(l, f.q));
@@ -2433,7 +2487,7 @@ function filterChips(rerender, cards) {
   const chip = (grp, v, label) => `<button class="chip ${f[grp] === v ? 'on' : ''}" data-g="${grp}" data-v="${v}">${label}</button>`;
   setTimeout(() => document.querySelectorAll('.chip[data-g]').forEach(b => b.onclick = () => { S.filter[b.dataset.g] = b.dataset.v; rerender(); }));
   return `${searchBox('cq', f.q)}<div class="chips">${chip('show','all','All')}${chip('show','owned','Owned')}${chip('show','missing','Missing')}${chip('show','holo','✦ Holo')}${S.me.holo_dupe_packs ? chip('show','hdupes','✦ Holo dupes') : ''}${chip('show','dupes','Dupes')}</div>
-    <div class="chips">${chip('tier','all','Every tier')}${[...TIERS].reverse().map(t => chip('tier', t, t[0].toUpperCase() + t.slice(1))).join('')}${chip('tier','unverified','Unverified')}${S.me.golden_cards ? chip('tier','golden','★ Golden') : ''}${chip('tier','event','◆ Event')}</div>${S.me.player_cards ? `<div class="chips">${chip('tier','player','★ Players')}${chip('tier','pholo','✦ Holo players')}${S.me.golden_cards ? chip('tier','pgold','★ Golden players') : ''}</div>` : ''}`;
+    <div class="chips">${chip('tier','all','Every tier')}${[...TIERS].reverse().map(t => chip('tier', t, t[0].toUpperCase() + t.slice(1))).join('')}${chip('tier','unverified','Unverified')}${S.me.golden_cards ? chip('tier','golden','★ Golden') : ''}${chip('tier','event','✦ Special')}</div>${S.me.player_cards ? `<div class="chips">${chip('tier','player','★ Players')}${chip('tier','pholo','✦ Holo players')}${S.me.golden_cards ? chip('tier','pgold','★ Golden players') : ''}</div>` : ''}`;
 }
 // 4+ holos of the same card -> keep 1, trade the rest 3 at a time for holo packs (pick the highest rarity to include)
 async function holoExtras(scope, after) {
