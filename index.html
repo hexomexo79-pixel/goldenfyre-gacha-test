@@ -28,15 +28,19 @@ window.GACHA_CONFIG = {
 <style>
 :root{
   --bg:#0a0909; --panel:#0b0b0d; --panel2:rgba(255,255,255,.055); --line:rgba(255,255,255,.1); --text:#f2f0f5; --muted:#9c98a6;
-  --accent:#ff7a59; --accent2:#ffb340;
+  --accent:#f2f0f5; --accent2:#ece9f2;
   --common:#9aa0a8; --uncommon:#3fca6b; --rare:#3f82f0; --epic:#a463f2; --legendary:#f5a524; --mythic:#e5484d; --apex:#ffd36b;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html{background:#000}body{background:transparent!important;min-height:100vh}
 #pagebg{position:fixed;left:0;right:0;top:0;height:125vh;z-index:-1;pointer-events:none;overflow:hidden;will-change:transform}
-#pagebg::before{content:"";position:absolute;inset:-40px;background:var(--pbg,none) center 35%/cover no-repeat;filter:blur(14px) contrast(.7) brightness(.85);opacity:.55}
-#pagebg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0004 45%,#000a 100%)}
+#pagebg{background:#000;isolation:isolate}
+#pagebg::before{content:"";position:absolute;inset:-40px;background:var(--pbg,none) center 35%/cover no-repeat;filter:blur(14px) grayscale(.3) contrast(.75) brightness(.42)}
+/* the unverified/holo rainbow, blended over the art so it reads as a colourful dark grey; it drifts very slowly */
+#pagebg::after{content:"";position:absolute;inset:0;mix-blend-mode:color;opacity:.5;
+  background:linear-gradient(125deg,#ff6b6b,#ffd36b,#6bff9c,#6bd0ff,#b46bff,#ff6bd0,#ff6b6b) 0 0/300% 300%;animation:frame2 40s linear infinite}
+@media (prefers-reduced-motion:reduce){#pagebg::after{animation:none}}
 
 a{color:var(--accent2)}
 button,input,select{font:inherit}
@@ -842,7 +846,7 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .bgimg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bgi,none) center/cover no-repeat;opacity:.38;pointer-events:none}
 .bgimg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000c 0%,#0006 50%,#0000 100%);pointer-events:none}
 /* black liquid glass: dark and readable, frosted, a light rim and a slow mild shimmer */
-.panel,.top{background:linear-gradient(115deg,#0000 0%,#0000 38%,rgba(255,255,255,.045) 48%,rgba(255,255,255,.015) 54%,#0000 64%,#0000 100%) 0 0/320% 100% no-repeat,rgba(0,0,0,.74);
+.panel,.top{background:linear-gradient(115deg,#0000 0%,#0000 38%,rgba(255,255,255,.022) 48%,rgba(255,255,255,.008) 54%,#0000 64%,#0000 100%) 0 0/320% 100% no-repeat,rgba(0,0,0,.66);
   -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.11);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.02),0 12px 32px rgba(0,0,0,.45);animation:glassshim 11s ease-in-out infinite}
 .top{border-width:0 0 1px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05);animation:none;background:rgba(0,0,0,.6)}
@@ -861,6 +865,27 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .stat{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
 .modal .box .ostrip,.modal .box .cbox{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
 .btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#fff,#dcd9e2);color:#111;border:none}
+.btn.primary:hover{background:#fff}
+.bar i{background:linear-gradient(90deg,#9c98a6,#fff)}
+.full{border-color:rgba(255,255,255,.3);color:#f2f0f5;background:rgba(255,255,255,.05)}
+.gready{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+.banner{background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+a{text-decoration-color:rgba(255,255,255,.4)}
+@keyframes rglow{50%{box-shadow:0 0 16px rgba(255,255,255,.45)}}
+/* liquid glass reacts to the pointer: a soft light follows the mouse, small things lift a little */
+@media (hover:hover){
+  .panel,.btn,.chip,.stat,.banner,.stile,.setbox,.lbrow,.gitem,.pill,.crow,.gready{position:relative}
+  .panel::after,.btn::after,.chip::after,.stat::after,.banner::after,.stile::after,.setbox::after,.lbrow::after,.gitem::after,.pill::after,.crow::after,.gready::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;opacity:0;transition:opacity .3s;
+    background:radial-gradient(circle 110px at var(--mx,50%) var(--my,50%),rgba(255,255,255,.1),transparent 70%)}
+  .panel::after{background:radial-gradient(circle 280px at var(--mx,50%) var(--my,50%),rgba(255,255,255,.045),transparent 70%)}
+  .panel:hover::after,.btn:hover::after,.chip:hover::after,.stat:hover::after,.banner:hover::after,.stile:hover::after,.setbox:hover::after,.lbrow:hover::after,.gitem:hover::after,.pill:hover::after,.crow:hover::after,.gready:hover::after{opacity:1}
+  .btn,.chip,.pill{transition:transform .18s,background .15s,border-color .15s,box-shadow .2s}
+  .btn:hover,.chip:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 16px rgba(0,0,0,.35)}
+  .stat,.stile,.setbox,.gitem,.lbrow,.crow{transition:transform .2s,border-color .2s}
+  .stat:hover,.stile:hover,.setbox:hover,.gitem:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2)}
+}
+.btn:active,.chip:active{transform:translateY(0) scale(.97)!important}
 @media (prefers-reduced-motion:reduce){.panel{animation:none}}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
@@ -3266,6 +3291,11 @@ function setPageBg() {
     : null;
   const u = ev ? (k && thumbUrl(k)) : GFC_BG; el.style.setProperty('--pbg', u ? `url('${u}')` : 'none');
 }
+// liquid-glass light that follows the mouse (sets --mx/--my on every glass surface under the pointer)
+(() => { const SEL = '.panel,.btn,.chip,.stat,.banner,.stile,.setbox,.lbrow,.gitem,.pill,.crow,.gready'; let raf = 0, ev = null;
+  const run = () => { raf = 0; let el = ev.target instanceof Element ? ev.target.closest(SEL) : null;
+    while (el) { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); el.style.setProperty('--my', (ev.clientY - r.top) + 'px'); el = el.parentElement && el.parentElement.closest(SEL); } };
+  document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ev = e; if (!raf) raf = requestAnimationFrame(run); }, {passive: true}); })();
 // parallax: the background stays on screen and only drifts a little as you scroll
 (() => { let raf = 0; const mv = () => { raf = 0; const el = document.getElementById('pagebg'); if (el) el.style.transform = `translateY(${-Math.min(window.scrollY * 0.05, window.innerHeight * 0.2)}px)`; };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(mv); }, {passive: true}); })();
