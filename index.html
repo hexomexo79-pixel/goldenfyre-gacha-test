@@ -831,6 +831,8 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .find.f2,.find.f3,.find.f4{flex-basis:160px}
 .find.f2 .card{box-shadow:0 0 18px #e5484d88}.find.f3 .card{box-shadow:0 0 22px #ffd36baa,0 0 40px #3f82f055}.find.f4 .card{box-shadow:0 0 24px #ffd36bcc}
 .riddle{margin-top:12px;font-size:13px}.riddle summary{cursor:pointer;color:var(--muted)}.riddle div{margin-top:6px}
+.mstats{grid-template-columns:repeat(4,1fr)}.mstats .stat b small{font-size:.55em;color:var(--muted);font-weight:700;margin-left:2px}
+@media (max-width:700px){.mstats{grid-template-columns:repeat(2,1fr)}}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
@@ -1727,10 +1729,17 @@ function homeGoals(st, info, listed) {
     ${rows.length ? `<div class="grows">${rows.join('')}</div>` : ''}
   </div>
   ${st.stats ? statCards(st) : ''}
+  ${(() => { const gold = S.myCards.filter(c => c.golden && S.byKey[c.level_key]).length, hp = pl.filter(l => o[l.key]?.holo).length;
+    const t = (v, n, lab) => `<div class="stat"><b>${v}${n != null ? `<small>/${n}</small>` : ''}</b><span class="muted">${lab}</span></div>`;
+    return `<div class="panel"><div class="stats mstats">
+      ${t(info.uniq, listed.length, 'Levels')}${t(info.holos, listed.length, '✦ Holo levels')}
+      ${pl.length ? t(pHave, pl.length, '★ Players') + t(hp, pl.length, '✦ Holo players') : ''}
+      ${t(info.setsDone, S.packs.length, 'Sets')}${t(info.creatorsDone, info.creators.length, 'Creators')}
+      ${st.golden_cards ? t(gold, null, '★ Goldens') : ''}${t(fmt(info.total), null, 'Score')}</div></div>`; })()}
   ${(() => { const H = S.holoView;
-    const sets = info.sets.filter(x => H ? !(x.holoDone && x.holoClaimed) && x.holoHave > 0 : !(x.done && x.claimed) && x.have > 0)
+    const sets = info.sets.filter(x => H ? !(x.holoDone && x.holoClaimed) && x.holoHave * 2 >= x.p.level_keys.length : !(x.done && x.claimed) && x.have * 2 >= x.p.level_keys.length)
       .map(x => ({k: 'set', x, ready: H ? x.holoDone && !x.holoClaimed : x.done && !x.claimed, left: H ? x.p.level_keys.length - x.holoHave : x.missing.length}));
-    const crs = info.creators.filter(x => H ? !(x.holoDone && x.holoClaimed) && x.holoHave > 0 : !(x.done && x.claimed) && x.have > 0)
+    const crs = info.creators.filter(x => H ? !(x.holoDone && x.holoClaimed) && x.holoHave * 2 >= x.n : !(x.done && x.claimed) && x.have * 2 >= x.n)
       .map(x => ({k: 'cr', x, ready: H ? x.holoDone && !x.holoClaimed : x.redeemable, left: H ? x.n - x.holoHave : x.n - x.have}));
     const all = [...sets, ...crs].sort((a, b) => b.ready - a.ready || a.left - b.left).slice(0, 10);
     return all.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Almost complete ${holoToggle()}</h2><span><a href="#/sets">Sets →</a> &nbsp;<a href="#/creators">Creators →</a></span></div>
