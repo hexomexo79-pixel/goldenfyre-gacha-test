@@ -734,6 +734,64 @@ body.evth-upcoming1 .pack.event{background:linear-gradient(165deg,#2c0202 0%,#7f
 .gnext{margin-top:12px;font-size:13px}
 details.fold>summary{cursor:pointer}
 details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shadow:none}details.fold h3{margin:12px 0 8px;font-size:15px}
+/* themed stat cards */
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
+.scard{position:relative;overflow:hidden;border-radius:16px;padding:16px;border:1px solid var(--sb);background:var(--sbg);--sb:#ffffff22}
+.sc-packs{--sc:#ff5a5a;--sb:#ff5a5a66;--sbg:linear-gradient(160deg,#3a0b10 0%,#1b0709 70%)}
+.sc-alchemy{--sc:#3fdc7c;--sb:#3fdc7c66;--sbg:radial-gradient(circle at 80% 110%,#0f5a32 0%,#08170f 65%)}
+.sc-recycle{--sc:#4da3ff;--sb:#4da3ff66;--sbg:radial-gradient(circle at 15% -10%,#123a6b 0%,#070f1c 70%)}
+.sc-packs::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--sc);opacity:.85;
+  -webkit-mask:conic-gradient(from 135deg at 50% 100%,#000 90deg,#0000 0) 0 0/14px 10px;mask:conic-gradient(from 135deg at 50% 100%,#000 90deg,#0000 0) 0 0/14px 10px}
+.schead{display:flex;gap:12px;align-items:center;position:relative}
+.sicon{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 10px var(--sc))}.sicon svg{width:100%;height:100%}
+.sc-recycle .sicon svg{animation:spin 9s linear infinite}
+.sname{font-weight:900;font-size:15px;color:var(--sc);text-transform:uppercase;letter-spacing:1px}
+.srank{font-size:28px;font-weight:900;line-height:1.05;color:#6d6975}
+.srank.t1{color:#dfe5ec}.srank.t2{color:#ffd36b;text-shadow:0 0 14px #ffd36b66}.srank.t3{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b66}
+.srank.t4{background:linear-gradient(90deg,#ff4d4d,#ffd36b,#3fca6b,#3f82f0,#a463f2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.swho{font-size:12px;color:var(--muted)}
+.sbar{position:relative;height:14px;margin-top:14px;border-radius:99px;background:#00000066;border:1px solid var(--sb);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--sc)}
+.sc-packs .sbar{border-radius:3px;border-style:dashed}.sc-packs .sbar i{background:repeating-linear-gradient(90deg,#ff5a5a 0 10px,#d93c3c 10px 12px)}
+.sc-alchemy .sbar i{background:linear-gradient(180deg,#7dffb0,#1fae5a);box-shadow:0 0 12px #3fdc7c;animation:slosh 2.4s ease-in-out infinite}
+@keyframes slosh{50%{filter:brightness(1.25)}}
+.sval{margin-top:6px;font-size:13px;color:var(--muted)}.sval b{color:#fff;font-size:16px}
+.snext{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.sring{--p:0;width:112px;height:112px;margin:12px auto 0;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--sc) calc(var(--p) * 1%),#ffffff14 0)}
+.sring>div{width:88px;height:88px;border-radius:50%;background:#070f1c;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sring b{font-size:22px}.sring span{font-size:11px;color:var(--muted)}
+.bub{position:absolute;bottom:-12px;width:10px;height:10px;border-radius:50%;background:#3fdc7c55;border:1px solid #7dffb088;animation:bub 5s ease-in infinite}
+.bub.b1{left:18%;animation-delay:0s}.bub.b2{left:62%;width:7px;height:7px;animation-delay:1.7s}.bub.b3{left:84%;width:12px;height:12px;animation-delay:3.1s}
+@keyframes bub{to{transform:translateY(-260px);opacity:0}}
+.sranks{max-width:520px}.sranks .schead{margin-bottom:10px}
+.rkrow{padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-top:8px;background:#ffffff06}
+.rkrow.got{border-color:var(--sb)}.rkrow.here{border-color:var(--sc);box-shadow:0 0 0 1px var(--sc) inset}
+.rkhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rkrow .pbar i{background:var(--sc)}
+.rkwho{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.bub,.sc-recycle .sicon svg,.sc-alchemy .sbar i{animation:none}}
+/* badge-style rows: reward chips + bar with the number inside + reward bubble */
+.schips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.schip{border:1px solid #ffffff1f;background:#00000040;color:#ffffff59;border-radius:9px;padding:5px 2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;font-family:inherit}
+.schip b{font-size:15px;font-weight:900}.schip span{font-size:10px;font-weight:700;letter-spacing:.3px}
+.schip:hover{border-color:var(--sc);color:#fff}
+.schip.got{background:var(--sc);border-color:var(--sc);color:#120a0c}.schip.next{border-color:var(--sb);color:#ffffffb0}
+.schip.ready{border-color:var(--sc);color:#fff;box-shadow:0 0 12px var(--sc);animation:chipglow 1.4s ease-in-out infinite}
+@keyframes chipglow{50%{box-shadow:0 0 2px var(--sc)}}
+.sline{display:flex;align-items:center;gap:8px;margin-top:10px}
+.sbar2{position:relative;flex:1;height:30px;border-radius:9px;background:#00000066;border:1px solid var(--sb);overflow:hidden}
+.sbar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--sc)}
+.sbar2 span{position:relative;display:flex;align-items:center;justify-content:center;height:100%;font-size:12.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap}
+.sc-packs .sbar2 i{background:repeating-linear-gradient(90deg,#ff5a5a 0 10px,#d93c3c 10px 12px)}
+.sc-alchemy .sbar2 i{background:linear-gradient(180deg,#7dffb0,#1fae5a);box-shadow:0 0 12px #3fdc7c;animation:slosh 2.4s ease-in-out infinite}
+.sc-recycle .sbar2 i{background:repeating-linear-gradient(-45deg,#4da3ff 0 8px,#2f7fe0 8px 16px);background-size:22px 22px;animation:recyc 1.2s linear infinite}
+@keyframes recyc{to{background-position:22px 0}}
+.srew{position:relative;width:52px;height:40px;flex:none;border-radius:10px;border:1px solid var(--sb);background:#00000055;cursor:pointer;display:grid;place-items:center;padding:0;color:#fff}
+.srew .pack{width:22px!important;height:auto;transform:rotate(-8deg);opacity:.75}.srew b{position:absolute;right:3px;bottom:1px;font-size:13px;font-weight:900;text-shadow:0 1px 3px #000}
+.srew.ready{border-color:var(--sc);background:var(--sc);box-shadow:0 0 14px var(--sc);animation:chipglow 1.4s ease-in-out infinite}.srew.ready .pack{opacity:1}
+.srew.done{color:var(--sc);font-weight:900;font-size:20px;cursor:default}
+.rkrow.focus{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.schip.ready,.srew.ready,.sc-recycle .sbar2 i{animation:none}}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
@@ -1580,6 +1638,7 @@ function statsPanel(st) {
         ${ready ? `<button class="btn primary sm redeem" data-sclaim="${x.key}">Claim: ${TITLE_TIERS[lv]} ${x.who}</button>` : ''}</div>`; }).join('')}</div>`;
 }
 function bindStats() {
+  document.querySelectorAll('[data-sranks]').forEach(b => b.onclick = () => showStatRanks(b.dataset.sranks, +b.dataset.tier || 0));
   document.querySelectorAll('[data-sclaim]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { const r = await rpc('claim_title', {p_token: S.token, p_stat: b.dataset.sclaim}); setState(r.state);
@@ -1602,21 +1661,60 @@ function homeGoals(st, info, listed) {
     if (m < 5) { const need = (m + 1) * 3, cur = st.player_secs || 1200 - 60 * m;
       rows.push(row(`★ Player milestone ${m + 1}/5`, `${Math.min(hp, need)}/${need} holo players · timer ${fmtSecs(cur)} → ${fmtSecs(Math.max(900, cur - 60))}`, (hp - m * 3) / 3 * 100,
         'background:linear-gradient(90deg,#2dd4bf,#38bdf8,#3b82f6)', hp >= need ? '<button class="btn primary sm redeem" id="claimPMs">Claim</button>' : '')); } }
-  if (st.stats) { const cl = st.stats.claims || {};
-    for (const x of STATS) { const v = st.stats[x.key] || 0, lv = +cl[x.key] || 0, nx = x.tiers[lv], prev = lv ? x.tiers[lv - 1] : 0;
-      rows.push(row(`${x.name} ${lv ? titleHTML(x.key + ':' + lv) : ''}`, nx ? `${fmt(v)}/${fmt(nx)} ${x.what} · next: ${TITLE_TIERS[lv]} ${x.who} (+${TITLE_PACKS[lv]} packs)` : `${fmt(v)} ${x.what} · every title earned!`,
-        nx ? (v - prev) / (nx - prev) * 100 : 100, '', nx && v >= nx ? `<button class="btn primary sm redeem" data-sclaim="${x.key}">Claim</button>` : '').replace('<i style', `<i class="t${Math.min(4, lv + 1)}" style`).replace('class="pbar"', 'class="pbar stbar"')); } }
   const setsReady = info.sets.filter(x => x.done && !x.claimed).length + info.sets.filter(x => x.holoDone && !x.holoClaimed).length;
   const crReady = info.creators.filter(x => x.redeemable).length + info.creators.filter(x => x.holoDone && !x.holoClaimed).length;
-  const near = info.sets.filter(x => !x.done).sort((a, b) => a.missing.length - b.missing.length)[0], bestC = info.creators.filter(x => !x.done).sort((a, b) => b.nextGain - a.nextGain)[0];
   return `<div class="panel goals">
     <div class="gsum"><div class="gpct"><b>${pct.toFixed(1)}%</b><span class="muted">collected</span></div>
       <div style="flex:1;min-width:200px"><div class="bar" style="margin:0 0 6px"><i style="width:${pct}%"></i></div>
       <div class="muted" style="font-size:13px">${info.uniq}/${listed.length} levels · ✦ ${info.holos}/${listed.length} holo${pl.length ? ` · ★ ${pHave}/${pl.length} players` : ''} · <b style="color:var(--text)">${fmt(info.total)} pts</b> · <a href="#/collection">Collection →</a></div></div></div>
     ${setsReady || crReady ? `<div class="gready">🎁 Ready to redeem: ${setsReady ? `<a href="#/sets">${setsReady} set${setsReady > 1 ? 's' : ''}</a>` : ''}${setsReady && crReady ? ' · ' : ''}${crReady ? `<a href="#/creators">${crReady} creator${crReady > 1 ? 's' : ''}</a>` : ''}</div>` : ''}
-    <div class="grows">${rows.join('')}</div>
-    ${near || bestC ? `<div class="gnext muted">${near ? `Closest set: <a href="#/sets">${esc(near.p.name)}</a> (${near.missing.length} away)` : ''}${near && bestC ? ' · ' : ''}${bestC ? `Best creator: <a href="#/creators">${esc(bestC.c.name)}</a> (+${fmt(bestC.nextGain)})` : ''}</div>` : ''}
-  </div>`;
+    ${rows.length ? `<div class="grows">${rows.join('')}</div>` : ''}
+  </div>
+  ${st.stats ? statCards(st) : ''}
+  ${(() => { const list = S.holoView ? orderSets(info.sets).filter(x => !(x.holoDone && x.holoClaimed))
+      : info.sets.filter(x => !(x.done && x.claimed)).sort((a, b) => (b.done && !b.claimed) - (a.done && !a.claimed) || a.missing.length - b.missing.length || b.bonus - a.bonus);
+    return list.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Closest sets ${holoToggle()}</h2><a href="#/sets">All ${S.packs.length} sets →</a></div>${setCards(list.slice(0, 4))}</div>` : ''; })()}
+  ${(() => { const list = S.holoView ? orderCreators(info.creators.filter(x => !(x.holoDone && x.holoClaimed)))
+      : info.creators.filter(x => !(x.done && x.claimed)).sort((a, b) => (b.redeemable - a.redeemable) || (a.n - a.have) - (b.n - b.have) || b.nextGain - a.nextGain);
+    return list.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Closest creators ${holoToggle()}</h2><a href="#/creators">All creators →</a></div>${creatorBlocks(list.slice(0, 3))}</div>` : ''; })()}`;
+}
+// themed stat cards: Unpacking (red, torn pack), Alchemy (green, bubbling flask), Recycling (blue, spinning loop)
+const STAT_ICON = {
+  packs: '<svg viewBox="0 0 48 48"><path d="M10 6h28l-2 4 2 4-2 4 2 4v20H10V22l2-4-2-4 2-4z" fill="#ff5a5a"/><path d="M10 22h28" stroke="#3a0b10" stroke-width="2" stroke-dasharray="3 3"/><path d="M24 28l3 6h-6z M24 40l-3-6h6z" fill="#3a0b10"/></svg>',
+  alchemy: '<svg viewBox="0 0 48 48"><path d="M19 5h10v4h-2v10l11 19a4 4 0 0 1-3.5 6h-21A4 4 0 0 1 10 38l11-19V9h-2z" fill="none" stroke="#7dffb0" stroke-width="2.5"/><path d="M14 33h20l3.5 6a2 2 0 0 1-1.8 3H12.3a2 2 0 0 1-1.8-3z" fill="#3fdc7c"/><circle cx="21" cy="28" r="2" fill="#7dffb0"/><circle cx="27" cy="24" r="1.4" fill="#7dffb0"/></svg>',
+  recycle: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#6cb8ff" stroke-width="4" stroke-linecap="round"><path d="M24 8a16 16 0 0 1 14 8"/><path d="M40 28a16 16 0 0 1-12 12"/><path d="M16 39A16 16 0 0 1 8.5 22"/></g><path d="M40 10v9h-9z M22 44l-8-4 7-6z M5 25l5-8 4 8z" fill="#6cb8ff"/></svg>'};
+const TIER_COL = ['#9aa0a8', '#dfe5ec', '#ffd36b', '#ff6b6b', 'rainbow'];
+function statCards(st) {
+  const S2 = st.stats || {}, cl = S2.claims || {};
+  return `<div class="panel"><div class="row between"><h2 style="margin:0">Stats</h2><span class="muted" style="font-size:13px">Fill the bar to earn the next title · tap a reward to see who has it</span></div>
+    <div class="scards">${STATS.map(x => { const v = S2[x.key] || 0, lv = +cl[x.key] || 0, nx = x.tiers[lv], prev = lv ? x.tiers[lv - 1] : 0;
+      const pct = nx ? Math.max(0, Math.min(100, (v - prev) / (nx - prev) * 100)) : 100, ready = nx && v >= nx;
+      return `<div class="scard sc-${x.key}">${x.key === 'alchemy' ? '<i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>' : ''}
+        <div class="schead"><div class="sicon">${STAT_ICON[x.key]}</div><div style="flex:1;min-width:0"><div class="sname">${x.name}</div><div class="srank t${lv}">${lv ? TITLE_TIERS[lv - 1] : 'Unranked'}</div>
+          <div class="swho">${lv ? TITLE_TIERS[lv - 1] + ' ' + x.who : 'No title yet'}</div></div></div>
+        <div class="schips">${TITLE_TIERS.map((t, i) => `<button class="schip ${i < lv ? 'got' : i === lv && ready ? 'ready' : i === lv ? 'next' : ''}" data-sranks="${x.key}" data-tier="${i + 1}" title="${t}: ${fmt(x.tiers[i])} ${x.what}">
+          <b>+${TITLE_PACKS[i]}</b><span>${t === 'Grandmaster' ? 'G.Master' : t}</span></button>`).join('')}</div>
+        <div class="sline"><div class="sbar2"><i style="width:${pct}%"></i><span>${fmt(v)}${nx ? ' / ' + fmt(nx) : ''} ${x.what}</span></div>
+          ${nx ? `<button class="srew ${ready ? 'ready' : ''}" ${ready ? `data-sclaim="${x.key}"` : `data-sranks="${x.key}" data-tier="${lv + 1}"`} title="${ready ? 'Claim' : 'Next reward'}: ${TITLE_TIERS[lv]} ${x.who}">${packHTML('normal', 'mini')}<b>+${TITLE_PACKS[lv]}</b></button>` : '<div class="srew done">✓</div>'}</div>
+        <div class="snext">${nx ? (ready ? `<b>${TITLE_TIERS[lv]} ${x.who}</b> is ready! Tap the reward to claim` : `Next: <b>${TITLE_TIERS[lv]}</b> at ${fmt(nx)} ${x.what}`) : 'Every title earned!'}</div></div>`; }).join('')}</div></div>`;
+}
+function showStatRanks(key, focus) {
+  const x = STATS.find(s => s.key === key); if (!x) return;
+  const S2 = S.me.stats || {}, v = S2[key] || 0, lv = +(S2.claims || {})[key] || 0;
+  const holders = n => S.board.filter(r => +(r.stc || {})[key] >= n);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box sranks sc-${key}"><div class="schead"><div class="sicon">${STAT_ICON[key]}</div><div><div class="sname">${x.name} ranks</div>
+      <div class="muted" style="font-size:13px">You: <b style="color:var(--text)">${fmt(v)}</b> ${x.what} · ${lv ? `<b>${TITLE_TIERS[lv - 1]} ${x.who}</b>` : 'no title yet'}</div></div></div>
+    ${TITLE_TIERS.map((t, i) => { const n = i + 1, need = x.tiers[i], hs = holders(n), got = lv >= n, here = lv === i, pc = Math.min(100, v / need * 100);
+      return `<div class="rkrow ${got ? 'got' : ''} ${here ? 'here' : ''}"><div class="rkhead"><span class="srank t${n}" style="font-size:20px">${t}</span>
+          <span class="muted">${fmt(need)} ${x.what} · +${TITLE_PACKS[i]} packs</span><span class="spacer"></span>
+          <b>${got ? '✓ Claimed' : v >= need ? 'Ready to claim!' : here ? `${fmt(need - v)} to go` : `${Math.floor(pc)}%`}</b></div>
+        ${!got ? `<div class="pbar"><i style="width:${pc}%"></i></div>` : ''}
+        <div class="rkwho">${hs.length ? hs.slice(0, 18).map(r => `<span title="${esc(r.username)}" data-ou="${esc(r.username)}" style="cursor:pointer">${avatarHTML(r, 26)}</span>`).join('') + ` <span class="muted" style="font-size:12px">${hs.length} ${hs.length === 1 ? 'player has' : 'players have'} this</span>` : '<span class="muted" style="font-size:12px">Nobody has this yet</span>'}</div></div>`; }).join('')}
+    <button class="btn" style="margin-top:12px" onclick="this.closest('.modal').remove()">Close</button></div>`;
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+  if (focus) { const r = m.querySelectorAll('.rkrow')[focus - 1]; if (r) { r.classList.add('focus'); r.scrollIntoView({block: 'nearest'}); } }
 }
 function renderHome() {
   const st = S.me, total = st.packs + st.bonus_packs;
