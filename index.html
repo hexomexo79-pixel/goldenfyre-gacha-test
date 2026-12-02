@@ -34,9 +34,9 @@ window.GACHA_CONFIG = {
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html{background:#000}body{background:transparent!important;min-height:100vh}
-#pagebg{position:absolute;left:0;right:0;top:0;height:720px;z-index:-1;pointer-events:none;overflow:hidden}
-#pagebg::before{content:"";position:absolute;inset:-20px;background:var(--pbg,none) center 35%/cover no-repeat;filter:blur(6px);opacity:.6}
-#pagebg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0006 40%,#000 100%)}
+#pagebg{position:fixed;left:0;right:0;top:0;height:125vh;z-index:-1;pointer-events:none;overflow:hidden;will-change:transform}
+#pagebg::before{content:"";position:absolute;inset:-40px;background:var(--pbg,none) center 35%/cover no-repeat;filter:blur(14px) contrast(.7) brightness(.85);opacity:.55}
+#pagebg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0004 45%,#000a 100%)}
 
 a{color:var(--accent2)}
 button,input,select{font:inherit}
@@ -3247,6 +3247,9 @@ function setPageBg() {
     : THEME_BG.find(k => thumbUrl(k));
   const u = k && thumbUrl(k); el.style.setProperty('--pbg', u ? `url('${u}')` : 'none');
 }
+// parallax: the background stays on screen and only drifts a little as you scroll
+(() => { let raf = 0; const mv = () => { raf = 0; const el = document.getElementById('pagebg'); if (el) el.style.transform = `translateY(${-Math.min(window.scrollY * 0.05, window.innerHeight * 0.2)}px)`; };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(mv); }, {passive: true}); })();
 async function route(reset) {
   if (!S.me) return;
   setTimeout(setPageBg);
