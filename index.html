@@ -812,7 +812,7 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .stmini.sc-packs{--sc:#e5484d}.stmini.sc-alchemy{--sc:#22c55e}.stmini.sc-recycle{--sc:#3b82f6}
 .stmini.r1{--rk:#dfe5ec}.stmini.r2{--rk:#7dd3fc}.stmini.r3{--rk:#ffd36b}.stmini.r4{--rk:#ff6b6b}.stmini.r5{--rk:#ff6bd5}
 .srew{width:auto;height:auto;padding:3px}.srew.done{padding:3px}
-.schips{grid-template-columns:repeat(5,1fr)}.schip b{font-size:13px}.schip span{font-size:9px}
+.schips{grid-template-columns:repeat(5,1fr)}.schip b{font-size:13px}.schip span{font-size:8.5px;letter-spacing:0;white-space:nowrap}.schip{padding:5px 1px 4px;overflow:visible}
 .sicon{color:var(--sc)}.sicon svg{fill:currentColor}
 .srank.t1{color:#dfe5ec}.srank.t2{color:#7dd3fc;text-shadow:0 0 14px #7dd3fc55}.srank.t3{color:#ffd36b;text-shadow:0 0 14px #ffd36b66}.srank.t4{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b66;background:none;-webkit-background-clip:border-box;background-clip:border-box}
 .srank.t5{background:linear-gradient(90deg,#ff4d4d,#ffd36b,#3fca6b,#3f82f0,#a463f2);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -824,7 +824,7 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 /* Main: one scrolling row */
 .nearrow{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 10px;margin-top:4px;scroll-snap-type:x proximity}
 .nearitem{flex:0 0 300px;scroll-snap-align:start}.nearitem .sets,.nearitem .crows,.nearitem .csmall{display:block;margin:0}
-.nearitem .stile,.nearitem .crow{height:100%;margin:0}
+.nearitem .stile,.nearitem .crow,.nearitem .cbox{height:100%;margin:0;box-sizing:border-box}.nearitem .cbox .minis{flex-wrap:wrap}
 @media (max-width:600px){.nearitem{flex-basis:260px}}
 .findrow{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 8px}
 .find{flex:0 0 132px;cursor:pointer;text-align:center}.find .codds{display:none}.find .fcap{font-size:11.5px;margin-top:5px;color:var(--muted)}.find .fcap b{color:var(--text)}
@@ -1672,10 +1672,10 @@ function oddsHTML() {
 }
 // ---------------- stats & titles (main game) ----------------
 const STATS = [
-  {key: 'packs', name: 'Unpacking', who: 'Unpacker', what: 'packs opened', tiers: [100, 300, 800, 2000, 5000]},
-  {key: 'alchemy', name: 'Alchemy', who: 'Alchemist', what: 'holos crafted', tiers: [10, 30, 80, 200, 500]},
-  {key: 'recycle', name: 'Recycling', who: 'Recycler', what: 'holo packs recycled', tiers: [5, 15, 40, 100, 250]}];
-const TITLE_TIERS = ['Pro', 'Expert', 'Master', 'Grandmaster', 'Legend'], STAT_PTS = [300, 800, 2000, 5000, 12000];
+  {key: 'packs', name: 'Unpacking', who: 'Unpacker', what: 'packs opened', tiers: [100, 500, 1000, 2500, 6000]},
+  {key: 'alchemy', name: 'Alchemy', who: 'Alchemist', what: 'holos crafted', tiers: [25, 75, 200, 500, 1200]},
+  {key: 'recycle', name: 'Recycling', who: 'Recycler', what: 'holo packs recycled', tiers: [10, 30, 80, 200, 500]}];
+const TITLE_TIERS = ['Cadet', 'Hotshot', 'Ace', 'Master', 'Grandmaster'], STAT_PTS = [300, 800, 2000, 5000, 12000];
 const STAT_SYM = {
   packs: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M9 21h30v18a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z M9 21l-5-8 14-2 5 7z M39 21l5-8-14-2-5 7z M24 2l7 8h-4.5v7h-5v-7H17z"/></svg>',
   alchemy: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M18 4h12v4h-2.5v10.5l10 17.5A4.5 4.5 0 0 1 33.6 43H14.4a4.5 4.5 0 0 1-3.9-7L20.5 18.5V8H18z"/><path fill="#0004" d="M14 33h20l2.6 4.4a2 2 0 0 1-1.7 3H13.1a2 2 0 0 1-1.7-3z"/></svg>',
@@ -1733,7 +1733,7 @@ function homeGoals(st, info, listed) {
       .map(x => ({k: 'cr', x, ready: H ? x.holoDone && !x.holoClaimed : x.redeemable, left: H ? x.n - x.holoHave : x.n - x.have}));
     const all = [...sets, ...crs].sort((a, b) => b.ready - a.ready || a.left - b.left).slice(0, 10);
     return all.length ? `<div class="panel"><div class="row between"><h2 style="margin:0">Almost complete ${holoToggle()}</h2><span><a href="#/sets">Sets →</a> &nbsp;<a href="#/creators">Creators →</a></span></div>
-      <div class="nearrow">${all.map(o => `<div class="nearitem">${o.k === 'set' ? setCards([o.x]) : creatorBlocks([o.x])}</div>`).join('')}</div></div>` : ''; })()}`;
+      <div class="nearrow">${(() => { const own = ownership(S.myCards); return all.map(o => `<div class="nearitem">${o.k === 'set' ? setCards([o.x], own) : `<div class="sets">${creatorBox(o.x, own)}</div>`}</div>`).join(''); })()}</div></div>` : ''; })()}`;
 }
 // themed stat cards: Unpacking (red, torn pack), Alchemy (green, bubbling flask), Recycling (blue, spinning loop)
 const STAT_ICON = STAT_SYM;
@@ -1746,7 +1746,7 @@ function statCards(st) {
       return `<div class="scard sc-${x.key}">
         <div class="schead"><div class="sicon">${STAT_SYM[x.key]}</div><div><div class="sname">${x.name}</div><div class="srank t${lv}">${lv ? TITLE_TIERS[lv - 1] : 'Unranked'}</div></div></div>
         <div class="schips">${TITLE_TIERS.map((t, i) => `<button class="schip ${i < lv ? 'got' : i === lv && ready ? 'ready' : i === lv ? 'next' : ''}" data-sranks="${x.key}" data-tier="${i + 1}" title="${t} ${x.who}: ${fmt(x.tiers[i])} ${x.what}">
-          <b>+${STAT_PTS[i] >= 1000 ? STAT_PTS[i] / 1000 + 'k' : STAT_PTS[i]}</b><span>${t === 'Grandmaster' ? 'G.Master' : t}</span></button>`).join('')}</div>
+          <b>+${STAT_PTS[i] >= 1000 ? STAT_PTS[i] / 1000 + 'k' : STAT_PTS[i]}</b><span>${t}</span></button>`).join('')}</div>
         <div class="sline"><div class="sbar2"><i style="width:${pct}%"></i><span>${fmt(v)}${nx ? ' / ' + fmt(nx) : ''} ${x.what}</span></div>
           ${nx ? `<button class="srew ${ready ? 'ready' : ''}" ${ready ? `data-sclaim="${x.key}"` : `data-sranks="${x.key}" data-tier="${lv + 1}"`} title="${TITLE_TIERS[lv]} ${x.who} card">${statMini(x.key, lv + 1)}</button>` : `<div class="srew done">${statMini(x.key, lv)}</div>`}</div></div>`; }).join('')}</div></div>`;
 }
@@ -3093,7 +3093,11 @@ function renderAdmin() {
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input class="field" id="tpU" placeholder="username" style="max-width:160px">
       <select class="field" id="tpK" style="max-width:200px"><option value="main">Main packs</option><option value="holo">Holo packs</option><option value="player">Player packs</option><option value="event">Event packs</option><option value="holo_event">Holo event packs</option></select>
       <input class="field" id="tpN" type="number" value="5" min="-100" max="100" style="max-width:80px">
-      <button class="btn sm primary" id="tpGo">Give packs</button></div>` : ''}
+      <button class="btn sm primary" id="tpGo">Give packs</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input class="field" id="taU" placeholder="username" style="max-width:160px">
+      <select class="field" id="taW" style="max-width:220px"><option value="everything">Every card</option><option value="main">Every list level</option><option value="players">Every player card</option><option value="event">Every current event card</option><option value="special">Every reward card</option></select>
+      <label class="muted"><input type="checkbox" id="taH"> holo</label>
+      <button class="btn sm primary" id="taGo">Give 1 of each</button></div>` : ''}
     <hr style="border-color:var(--line);margin:24px 0">
     <hr style="border-color:var(--line);margin:24px 0">
     <h3>All pulls</h3>
@@ -3112,6 +3116,11 @@ function renderAdmin() {
       toast('Given!'); if ($('#tgU').value.toLowerCase() === S.me.username.toLowerCase()) { await loadMyCards(); } } catch (e) { toast(e.message, true); } };
     $('#tpGo').onclick = async () => { try { await rpc('test_give_packs', {p_token: S.token, p_username: $('#tpU').value, p_kind: $('#tpK').value, p_n: +$('#tpN').value || 0});
       toast('Packs given!'); await refreshState(); await loadEvent(); } catch (e) { toast(e.message, true); } };
+    $('#taU').value = S.me.username;
+    $('#taGo').onclick = async () => { const bt = $('#taGo'); bt.disabled = true;
+      try { const n = await rpc('test_give_all', {p_token: S.token, p_username: $('#taU').value, p_what: $('#taW').value, p_holo: $('#taH').checked});
+        toast(`Gave ${n} cards!`); if ($('#taU').value.toLowerCase() === S.me.username.toLowerCase()) await loadMyCards(); loadBoard(true).catch(() => {}); }
+      catch (e) { toast(e.message, true); } bt.disabled = false; };
   }
   bindSqlTemplates();
   const sgDraw = async () => { const el = $('#sgList'); if (!el) return; el.innerHTML = await adminSuggestionsHTML(); bindSuggestions(sgDraw); }; sgDraw();
