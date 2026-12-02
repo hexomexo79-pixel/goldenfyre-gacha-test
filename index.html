@@ -894,13 +894,14 @@ body.ldm .btn:hover,body.ldm .chip:hover,body.ldm .stat:hover,body.ldm .stile:ho
 .cstack .layer .card.stub{aspect-ratio:auto;min-height:60px}
 /* ---- LDM on card grids: flat cards. No art, no gradients, no glow, one copy per stack ---- */
 body.ldm .grid>*{contain-intrinsic-size:auto 230px}
-body.ldm .card{animation:none!important;box-shadow:none!important;background:#111!important;border:2px solid var(--c)!important;transform:none!important}
+body.ldm .card{animation:none!important;box-shadow:none!important;background:#000!important;border:2px solid var(--c)!important;transform:none!important}
 body.ldm .card::before,body.ldm .card::after,body.ldm .card .ctop::after,body.ldm .card .shine{display:none!important}
-body.ldm .card.nd .ndart{display:none}
+body.ldm .card.nd .ndart .nm2{display:none}
 body.ldm .card .nm{background:none!important;color:var(--c)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
 body.ldm .card .meta,body.ldm .card .rank{text-shadow:none!important}
-body.ldm .card .thumb img{display:none}
-body.ldm .card.golden{border-color:#ffd36b!important}body.ldm .card.holo{border-style:double!important;border-width:4px!important}
+/* no shimmer in LDM, so holo and golden get an extra outline */
+body.ldm .card.holo{border-width:5px!important;outline:2px solid #d9c7ff;outline-offset:-2px}body.ldm .card.golden{border-color:#ffd36b!important;outline-color:#fff1b8}
+body.ldm .card.t-unverified{outline:none}
 body.ldm .cstack .layer:not(.front){display:none}body.ldm .cstack{padding-top:0!important}
 body.ldm .stile,body.ldm .crow,body.ldm .cicon{animation:none!important;box-shadow:none!important}
 /* glass reacts to the pointer: a small soft light follows the mouse, small things lift a little */
@@ -1762,7 +1763,7 @@ const STATS = [
   {key: 'packs', name: 'Unpacking', who: 'Unpacker', what: 'packs opened', tiers: [100, 400, 600, 800, 1000]},
   {key: 'alchemy', name: 'Alchemy', who: 'Alchemist', what: 'holos crafted', tiers: [20, 75, 110, 150, 200]},
   {key: 'recycle', name: 'Recycling', who: 'Recycler', what: 'holo packs recycled', tiers: [5, 30, 50, 75, 125]}];
-const TITLE_TIERS = ['Cadet', 'Hotshot', 'Ace', 'Master', 'Grandmaster'], STAT_PTS = [400, 1100, 3200, 8900, 25000];
+const TITLE_TIERS = ['Cadet', 'Hotshot', 'Ace', 'Master', 'Grandmaster'], STAT_PTS = [500, 1500, 3500, 10000, 25000];
 const STAT_SYM = {
   packs: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M9 21h30v18a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z M9 21l-5-8 14-2 5 7z M39 21l5-8-14-2-5 7z M24 2l7 8h-4.5v7h-5v-7H17z"/></svg>',
   alchemy: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M18 4h12v4h-2.5v10.5l10 17.5A4.5 4.5 0 0 1 33.6 43H14.4a4.5 4.5 0 0 1-3.9-7L20.5 18.5V8H18z"/><path fill="#0004" d="M14 33h20l2.6 4.4a2 2 0 0 1-1.7 3H13.1a2 2 0 0 1-1.7-3z"/></svg>',
