@@ -1766,7 +1766,7 @@ function showStatRanks(key, focus) {
           <b>${got ? '✓ Claimed' : v >= need ? 'Ready to claim!' : here ? `${fmt(need - v)} to go` : `${Math.floor(pc)}%`}</b></div>
         ${!got ? `<div class="pbar"><i style="width:${pc}%"></i></div>` : ''}
         <div class="rkwho">${hs.length ? hs.slice(0, 18).map(r => `<span title="${esc(r.username)}" data-ou="${esc(r.username)}" style="cursor:pointer">${avatarHTML(r, 26)}</span>`).join('') + ` <span class="muted" style="font-size:12px">${hs.length} ${hs.length === 1 ? 'player has' : 'players have'} this</span>` : '<span class="muted" style="font-size:12px">Nobody has this yet</span>'}</div></div>`; }).join('')}
-    <details class="riddle"><summary>❓ Where do these rank names come from?</summary><div class="muted">Cadet, Hotshot, Ace, Master, Grandmaster are borrowed from a game. Type its name into the code box on the Main page for a small reward.</div></details>
+    <details class="riddle"><summary>❓ Where do these rank names come from?</summary><div class="muted">Cadet, Hotshot, Ace, Master, Grandmaster are borrowed from a game. Type its name into the code box on the Main page for a boost to all three stats.</div></details>
     <button class="btn" style="margin-top:12px" onclick="this.closest('.modal').remove()">Close</button></div>`;
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
   document.body.appendChild(m);
@@ -1864,6 +1864,7 @@ function renderHome() {
     const code = $('#code').value.trim(); if (!code) return;
     try { const r = await rpc('redeem_code', {p_token: S.token, p_code: code}); setState(r.state);
       if (r.arg) { $('#code').value = ''; if (r.again) { toast('Already yours.'); return; } if (r.place) await loadMyCards(); argReveal(r); return; }
+      if (r.stats) { $('#code').value = ''; toast(`🐝 Correct! +${r.stats.packs} Unpacking, +${r.stats.alchemy} Alchemy, +${r.stats.recycle} Recycling`); renderHome(); return; }
       toast(`+${r.packs} ${r.kind === 'normal' ? '' : r.kind + ' '}pack${r.packs > 1 ? 's' : ''}!`); renderHome(); }
     catch (e) { toast(e.message, true); }
   };
