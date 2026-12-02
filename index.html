@@ -830,6 +830,7 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .find{flex:0 0 132px;cursor:pointer;text-align:center}.find .codds{display:none}.find .fcap{font-size:11.5px;margin-top:5px;color:var(--muted)}.find .fcap b{color:var(--text)}
 .find.f2,.find.f3,.find.f4{flex-basis:160px}
 .find.f2 .card{box-shadow:0 0 18px #e5484d88}.find.f3 .card{box-shadow:0 0 22px #ffd36baa,0 0 40px #3f82f055}.find.f4 .card{box-shadow:0 0 24px #ffd36bcc}
+.riddle{margin-top:12px;font-size:13px}.riddle summary{cursor:pointer;color:var(--muted)}.riddle div{margin-top:6px}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
@@ -1765,6 +1766,7 @@ function showStatRanks(key, focus) {
           <b>${got ? '✓ Claimed' : v >= need ? 'Ready to claim!' : here ? `${fmt(need - v)} to go` : `${Math.floor(pc)}%`}</b></div>
         ${!got ? `<div class="pbar"><i style="width:${pc}%"></i></div>` : ''}
         <div class="rkwho">${hs.length ? hs.slice(0, 18).map(r => `<span title="${esc(r.username)}" data-ou="${esc(r.username)}" style="cursor:pointer">${avatarHTML(r, 26)}</span>`).join('') + ` <span class="muted" style="font-size:12px">${hs.length} ${hs.length === 1 ? 'player has' : 'players have'} this</span>` : '<span class="muted" style="font-size:12px">Nobody has this yet</span>'}</div></div>`; }).join('')}
+    <details class="riddle"><summary>❓ Where do these rank names come from?</summary><div class="muted">Cadet, Hotshot, Ace, Master, Grandmaster are borrowed from a game. Type its name into the code box on the Main page for a small reward.</div></details>
     <button class="btn" style="margin-top:12px" onclick="this.closest('.modal').remove()">Close</button></div>`;
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
   document.body.appendChild(m);
