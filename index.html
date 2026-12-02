@@ -881,6 +881,28 @@ body.ldm .card.holo::before,body.ldm .card .ctop::after{display:none}
 body.ldm .panel,body.ldm .top{background:#0b0b0d;box-shadow:none}
 body.ldm .btn::after,body.ldm .chip::after,body.ldm .stat::after,body.ldm .stile::after,body.ldm .setbox::after,body.ldm .lbrow::after,body.ldm .gitem::after,body.ldm .pill::after,body.ldm .crow::after{display:none}
 body.ldm .btn:hover,body.ldm .chip:hover,body.ldm .stat:hover,body.ldm .stile:hover,body.ldm .setbox:hover,body.ldm .gitem:hover{transform:none}
+/* ---- collection performance (normal mode) ----
+   grids hold 100-200 cards: skip drawing off-screen ones, freeze frame/name animations until hovered,
+   drop the blurred reflection and the shine layer unless the card is hovered */
+.grid>*{content-visibility:auto;contain-intrinsic-size:auto 300px}
+.grid .card,.grid .card .nm,.grid .card::before,.grid .card::after{animation-play-state:paused!important}
+.grid .card:hover,.grid .card:hover .nm,.grid .card:hover::before,.grid .card:hover::after{animation-play-state:running!important}
+.grid .card.nd .ndart .nm2{filter:none;opacity:.3}
+.grid .card.nd:not(.tilt) .shine{display:none}
+.card.stub{height:100%;box-shadow:none!important;animation:none!important}
+.card.stub::before,.card.stub::after{display:none!important}
+.cstack .layer .card.stub{aspect-ratio:auto;min-height:60px}
+/* ---- LDM on card grids: flat cards. No art, no gradients, no glow, one copy per stack ---- */
+body.ldm .grid>*{contain-intrinsic-size:auto 230px}
+body.ldm .card{animation:none!important;box-shadow:none!important;background:#111!important;border:2px solid var(--c)!important;transform:none!important}
+body.ldm .card::before,body.ldm .card::after,body.ldm .card .ctop::after,body.ldm .card .shine{display:none!important}
+body.ldm .card.nd .ndart{display:none}
+body.ldm .card .nm{background:none!important;color:var(--c)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
+body.ldm .card .meta,body.ldm .card .rank{text-shadow:none!important}
+body.ldm .card .thumb img{display:none}
+body.ldm .card.golden{border-color:#ffd36b!important}body.ldm .card.holo{border-style:double!important;border-width:4px!important}
+body.ldm .cstack .layer:not(.front){display:none}body.ldm .cstack{padding-top:0!important}
+body.ldm .stile,body.ldm .crow,body.ldm .cicon{animation:none!important;box-shadow:none!important}
 /* glass reacts to the pointer: a small soft light follows the mouse, small things lift a little */
 @media (hover:hover){
   .btn,.chip,.stat,.stile,.setbox,.lbrow,.gitem,.pill,.crow{position:relative}
@@ -1191,7 +1213,7 @@ function scoreInfo(own, claimed = [], cclaimed = []) {
   }
   if (byTier.unverified) {   // Mirror: each Unverified card is worth your best card
     let best = 0;
-    for (const [k, o] of Object.entries(own)) { const l = S.byKey[k]; if (l && !['unverified', 'eventreward', 'event'].includes(l.tier)) best = Math.max(best, l.points * lvMult(o)); }   // copies your best card's full value (event cards and event reward cards never count as your best card) (golden 10x included)
+    for (const [k, o] of Object.entries(own)) { const l = S.byKey[k]; if (l && !['unverified', 'uplayer', 'eventreward', 'event', 'stat'].includes(l.tier)) best = Math.max(best, l.points * lvMult(o)); }   // copies your best card's full value (event cards and event reward cards never count as your best card) (golden 10x included)
     const now = byTier.unverified.n * best; base += now - byTier.unverified.pts; byTier.unverified.pts = now;
   }
   if (byTier.eventreward) {   // event reward cards: flat points + a share of your best level card (Easy 10% ... Insane 30%)
@@ -1379,6 +1401,7 @@ function cardHTML(l, o = {}) {
   const cls = ['card', l.tier === 'uplayer' ? 't-unverified t-uplayer' : l.tier === 'event' ? 't-' + (l.info?.rarity || 'common') + ' ev' : l.tier === 'eventreward' ? 't-legendary evr' : 't-' + l.tier, l.tier === 'player' ? 'pr-' + pInfo(l).rarity : '', o.holo || o.golden || l.tier === 'unverified' || l.tier === 'uplayer' ? 'holo' : '', o.golden ? 'golden' : '', o.missing ? 'missing' : '', o.mini ? 'mini' : '', o.sel ? 'sel' : ''].join(' ');
   const glow = l.rank && l.rank <= 40 ? ((41 - l.rank) / 40).toFixed(2) : 0;
   const nd = (!o.mini || l.tier === 'eventreward') && !['uplayer', 'unverified'].includes(l.tier);
+  if (o.stub) return `<div class="${cls}${nd ? ' nd' : ''} stub${l.info?.event && (l.tier === 'event' || l.tier === 'eventreward') ? ' evid-' + esc(l.info.event) : ''}"><div class="ctop"><span class="rank">${l.tier === 'event' ? '◆' : l.tier === 'player' ? '★' : l.rank ? '#' + l.rank : '◆'}</span></div></div>`;
   return `<div class="${cls}${nd ? ' nd' : ''}${l.info?.event && (l.tier === 'event' || l.tier === 'eventreward') ? ' evid-' + esc(l.info.event) : ''}" style="--gl:${glow}" data-key="${esc(l.key)}" data-name="${esc(l.name)}" ${o.id ? `data-id="${o.id}"` : ''}>${nd ? ndArt(l) : ''}
     <div class="ctop"><span class="rank">${l.tier === 'event' ? (l.info?.kind === 'player' ? '◆' : '◆ #' + evRank(l)) : l.tier === 'eventreward' ? '◆' : l.tier === 'unverified' || l.tier === 'uplayer' ? '1 of 1' : l.tier === 'player' ? '★' : l.rank ? '#' + l.rank : '—'}</span><span class="tag">${l.tier === 'event' ? (l.info?.kind === 'player' ? '★ ' : '') + (l.info?.rarity || '') : l.tier === 'eventreward' ? 'event reward' : l.tier === 'uplayer' ? 'player???' : l.tier === 'unverified' ? 'unverified' : l.tier === 'player' ? 'player · ' + pInfo(l).rarity : l.rank ? l.tier : 'vaulted'}</span></div>
     <div class="thumb">${thumb(l)}${l.tier === 'event' ? `<div class="evband">◆ ${l.info?.kind === 'player' ? 'event creator' : 'event card'}</div>` : l.tier === 'eventreward' ? '<div class="evband">◆ event reward</div>' : ''}</div>
@@ -1399,7 +1422,8 @@ function stackHTML(l, copies, opts = {}) {
   // back-most first (highest on screen), front last
   for (let i = layers - 1; i >= 1; i--) {
     const c = shown[i];
-    h += `<div class="layer" data-li="${i}" style="top:${(layers - 1 - i) * step}px;z-index:${10 - i}">${cardHTML(l, {holo: c.holo, golden: c.golden, id: c.id, serial: c.serial})}</div>`;
+    // only the top strip of a back copy shows, so outside trades it's a light stub (frame + rank row) instead of a full card
+    h += `<div class="layer" data-li="${i}" style="top:${(layers - 1 - i) * step}px;z-index:${10 - i}">${cardHTML(l, {holo: c.holo, golden: c.golden, id: c.id, serial: c.serial, stub: !opts.trade})}</div>`;
   }
   h += `<div class="front layer-front" data-li="0" style="z-index:10">${cardHTML(l, {holo: shown[0].holo, golden: shown[0].golden, id: shown[0].id, serial: shown[0].serial})}</div>`;
   if (opts.trade) {   // invisible hit strips so hovering a back card is easy
@@ -1738,7 +1762,7 @@ const STATS = [
   {key: 'packs', name: 'Unpacking', who: 'Unpacker', what: 'packs opened', tiers: [100, 400, 600, 800, 1000]},
   {key: 'alchemy', name: 'Alchemy', who: 'Alchemist', what: 'holos crafted', tiers: [20, 75, 110, 150, 200]},
   {key: 'recycle', name: 'Recycling', who: 'Recycler', what: 'holo packs recycled', tiers: [5, 30, 50, 75, 125]}];
-const TITLE_TIERS = ['Cadet', 'Hotshot', 'Ace', 'Master', 'Grandmaster'], STAT_PTS = [300, 800, 2000, 5000, 12000];
+const TITLE_TIERS = ['Cadet', 'Hotshot', 'Ace', 'Master', 'Grandmaster'], STAT_PTS = [400, 1100, 3200, 8900, 25000];
 const STAT_SYM = {
   packs: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M9 21h30v18a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z M9 21l-5-8 14-2 5 7z M39 21l5-8-14-2-5 7z M24 2l7 8h-4.5v7h-5v-7H17z"/></svg>',
   alchemy: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M18 4h12v4h-2.5v10.5l10 17.5A4.5 4.5 0 0 1 33.6 43H14.4a4.5 4.5 0 0 1-3.9-7L20.5 18.5V8H18z"/><path fill="#0004" d="M14 33h20l2.6 4.4a2 2 0 0 1-1.7 3H13.1a2 2 0 0 1-1.7-3z"/></svg>',
