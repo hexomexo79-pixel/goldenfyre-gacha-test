@@ -33,7 +33,11 @@ window.GACHA_CONFIG = {
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{background:radial-gradient(1200px 600px at 50% -200px,#3a0f12 0%,transparent 70%),var(--bg);min-height:100vh}
+html{background:#000}body{background:transparent!important;min-height:100vh}
+#pagebg{position:absolute;left:0;right:0;top:0;height:720px;z-index:-1;pointer-events:none;overflow:hidden}
+#pagebg::before{content:"";position:absolute;inset:-20px;background:var(--pbg,none) center 35%/cover no-repeat;filter:blur(6px);opacity:.6}
+#pagebg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0006 40%,#000 100%)}
+
 a{color:var(--accent2)}
 button,input,select{font:inherit}
 button{cursor:pointer}
@@ -837,6 +841,9 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .bgimg{position:relative;isolation:isolate;overflow:hidden;background:#000}
 .bgimg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bgi,none) center/cover no-repeat;opacity:.38;pointer-events:none}
 .bgimg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000c 0%,#0006 50%,#0000 100%);pointer-events:none}
+/* panels let the page background show through */
+.panel{background:rgba(20,19,23,.62)}
+.top{background:rgba(8,8,10,.5)}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
@@ -1814,7 +1821,7 @@ function renderHome() {
   ${dropBanner()}
   ${S.event ? `<div class="banner" style="border-color:#ff3cac;background:linear-gradient(90deg,#ff3cac22,#2b86c522)"><b>◆ ${esc(S.event.name)} is live!</b>&nbsp;<span class="muted">${S.event.packs} event pack${S.event.packs === 1 ? '' : 's'} ready</span><span class="spacer"></span><button class="btn primary sm" onclick="go('#/event')">Go to event</button></div>` : ''}
   ${st.pending_picks ? `<div class="banner"><b>You have ${st.pending_picks} opened pack${st.pending_picks > 1 ? 's' : ''} waiting for you to pick a card.</b><span class="spacer"></span><button class="btn primary sm" id="resume">Pick now</button></div>` : ''}
-  <div class="panel bgimg" ${themeBg(0)}><div class="packs ${st.player_cards ? 'two' : ''}">
+  <div class="panel"><div class="packs ${st.player_cards ? 'two' : ''}">
     <div>
       <div class="label">Packs available</div>
       <div class="big">${st.packs}<small> / ${st.pack_cap}</small></div>
@@ -2536,7 +2543,7 @@ async function holoExtras(scope, after) {
 }
 function renderCollection() {
   const info = myInfo(), listed = S.levels.filter(l => l.rank);
-  app.innerHTML = `<div class="panel bgimg" ${themeBg(1)}><div class="row between"><h2 style="margin:0">Your collection · ${info.uniq}/${listed.length} · <span class="hcount">✦ ${info.holos}/${listed.length} holo</span> · ${S.myCards.length} cards</h2>
+  app.innerHTML = `<div class="panel"><div class="row between"><h2 style="margin:0">Your collection · ${info.uniq}/${listed.length} · <span class="hcount">✦ ${info.holos}/${listed.length} holo</span> · ${S.myCards.length} cards</h2>
     <div class="row" style="gap:8px"><button class="holotog" id="craftAll">✦ Turn all dupes into holos</button>${S.me.holo_dupe_packs ? '<button class="holotog" id="hxAll">✦ Extra holos → packs</button>' : ''}</div></div><br>
     ${filterChips(renderCollection, S.myCards)}<div id="cgrid">${collectionGrid(S.myCards)}</div></div>
     <div class="panel"><h2>Your score</h2>${scoreTable(info)}</div>`;
@@ -3232,8 +3239,17 @@ async function adminTrades(un) {
 }
 
 // ---------------- router / boot ----------------
+// the page background: a Goldenfyre-themed thumbnail at the top, fading into black (the event uses its own #1 card)
+function setPageBg() {
+  let el = document.getElementById('pagebg'); if (!el) { el = document.createElement('div'); el.id = 'pagebg'; document.body.prepend(el); }
+  const ev = document.body.classList.contains('evmode') && S.event;
+  const k = ev ? (S.event.top_card && thumbUrl(S.event.top_card) ? S.event.top_card : S.levels.filter(l => l.tier === 'event' && l.info?.event === S.event.id && l.video_id).sort((a, b) => (evRank(a) || 999) - (evRank(b) || 999))[0]?.key)
+    : THEME_BG.find(k => thumbUrl(k));
+  const u = k && thumbUrl(k); el.style.setProperty('--pbg', u ? `url('${u}')` : 'none');
+}
 async function route(reset) {
   if (!S.me) return;
+  setTimeout(setPageBg);
   const keepY = window.scrollY;
   document.querySelectorAll('.modal:not(.sticky)').forEach(m => m.remove());   // What's new / disclaimer stay until closed
   const h = location.hash || '#/';
@@ -3744,7 +3760,7 @@ async function renderEvent(page = 'packs') {
   app.innerHTML = `${dropBanner()}
   ${S.nextEvent ? `<div class="banner" style="border-color:#ef444488"><b>◆ Event swapping in <span id="evSwap">${untilTxt(S.nextEvent.starts_at)}</span>:</b>&nbsp;${esc(S.nextEvent.name)} starts when this one ends.</div>` : ''}
   ${S.me.pending_picks ? `<div class="banner"><b>You have ${S.me.pending_picks} opened pack${S.me.pending_picks > 1 ? 's' : ''} waiting for you to pick a card.</b><span class="spacer"></span><button class="btn primary sm" id="evResume">Pick now</button></div>` : ''}
-  <div class="panel bgimg" ${bgAttr(e.top_card || S.levels.filter(l => l.tier === 'event' && l.info?.event === e.id && l.video_id).sort((a, b) => (evRank(a) || 999) - (evRank(b) || 999))[0]?.key)}><div class="row between"><div><h2 style="margin:0">◆ ${esc(e.name)}</h2><div class="muted" style="font-size:13px">${esc(e.description || '')}</div></div>
+  <div class="panel"><div class="row between"><div><h2 style="margin:0">◆ ${esc(e.name)}</h2><div class="muted" style="font-size:13px">${esc(e.description || '')}</div></div>
       <div style="text-align:right"><div class="label">Ends in</div><b id="evEnd">--</b></div></div>
     <div class="packs ${cOn ? 'two' : ''}" style="margin-top:10px">
       <div><div class="label">Event packs</div><div class="big">${e.packs}<small> / ${e.pack_cap}</small></div>
