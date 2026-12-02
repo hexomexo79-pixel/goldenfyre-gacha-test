@@ -841,9 +841,9 @@ details.fold .panel{border:0;padding:0;margin:12px 0 0;background:none;box-shado
 .bgimg{position:relative;isolation:isolate;overflow:hidden;background:#000}
 .bgimg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bgi,none) center/cover no-repeat;opacity:.38;pointer-events:none}
 .bgimg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000c 0%,#0006 50%,#0000 100%);pointer-events:none}
-/* panels let the page background show through */
-.panel{background:rgba(20,19,23,.62)}
-.top{background:rgba(8,8,10,.5)}
+/* very simple glass: see-through, softly frosted, thin light rim */
+.panel,.top{background:rgba(18,17,22,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.top{border-width:0 0 1px}
 /* bigger Mythic / Apex reveal */
 .flip.charge.mega{animation:megacharge 1.7s ease-in both}
 .flip.charge.mega .cback{animation:charge .35s ease-in-out infinite}
