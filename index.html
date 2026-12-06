@@ -1565,7 +1565,7 @@ function cardHTML(l, o = {}) {
     ${o.mini ? '' : `<div class="codds">${cardOdds(l, o)}</div>`}
     <div class="nm${l.name.split(/\s+/).some(w => w.length > 11) ? ' lw' : ''}">${esc(l.name)}</div>
     <div class="meta">${l.tier === 'event' && l.info?.creator ? `By ${esc(l.info.creator)}${l.info.verifier ? `<br>verified by <b>${esc(l.info.verifier)}</b>` : ''}${l.info.note && l.info.note.trim().split(/\s+/).length <= 6 ? `<span class="note">${esc(l.info.note)}</span>` : ''}` : l.tier === 'event' || l.tier === 'eventreward' ? esc(l.info?.desc || '') : l.tier === 'uplayer' ? '<b class="abil">✦ ???</b> · Who is this?' : l.tier === 'player' ? `Beat ${pInfo(l).beaten.length} · Verified ${pInfo(l).verified.length}` : `${l.tier === 'unverified' ? (ABILITIES[l.key] ? `<b class="abil">✦ ${esc(ABILITIES[l.key].name)}</b> · ${esc(ABILITIES[l.key].desc)}` : 'Not verified yet') : `Verified by ${esc(l.verifier || '?')}`}<br>By ${esc(creatorsOf(l).join(', ') || '?')}`}</div>
-    <div class="pts">${l.tier === 'event' && l.info?.kind === 'player' ? (o.golden ? '★ boosts +200%' : o.holo ? '★ boosts +100%' : '★ boosts +50%') : l.tier === 'event' ? fmtS(l.points * evMult(l, o)) + ' <span class="st">★</span>' + (o.golden ? ' ★' : o.holo ? ' ✦' : '') : l.tier === 'eventreward' ? (rewardShare(l) && S.myCards?.some(c => c.level_key === l.key) ? fmt(Math.round(l.points + rewardShare(l) * bestCardVal())) + ' pts' : fmt(l.points) + (rewardShare(l) ? ' + ' + Math.round(rewardShare(l) * 100) + '% of best' : ' pts')) : l.tier === 'uplayer' ? fmt(RULES.uplayerPts) : l.tier === 'player' ? (o.golden ? `★ boosts ×${RULES.playerGoldMult}` : o.holo ? '★ boosts ×2' : '★ boosts levels') : l.tier === 'unverified' ? '= your best card' : fmt(l.points * lvMult(o)) + ' pts' + (o.golden ? ' ★' : o.holo ? ' ✦' : '')}</div>
+    <div class="pts">${l.tier === 'event' && l.info?.kind === 'player' ? (o.golden ? '★ boosts +200%' : o.holo ? '★ boosts +100%' : '★ boosts +50%') : evUnv(l) ? '= your best event card' : l.tier === 'event' ? fmtS(l.points * evMult(l, o)) + ' <span class="st">★</span>' + (o.golden ? ' ★' : o.holo ? ' ✦' : '') : l.tier === 'eventreward' ? (rewardShare(l) && S.myCards?.some(c => c.level_key === l.key) ? fmt(Math.round(l.points + rewardShare(l) * bestCardVal())) + ' pts' : fmt(l.points) + (rewardShare(l) ? ' + ' + Math.round(rewardShare(l) * 100) + '% of best' : ' pts')) : l.tier === 'uplayer' ? fmt(RULES.uplayerPts) : l.tier === 'player' ? (o.golden ? `★ boosts ×${RULES.playerGoldMult}` : o.holo ? '★ boosts ×2' : '★ boosts levels') : l.tier === 'unverified' ? '= your best card' : fmt(l.points * lvMult(o)) + ' pts' + (o.golden ? ' ★' : o.holo ? ' ✦' : '')}</div>
     ${o.golden ? `<div class="holotag goldtag">★ GOLDEN${NUMBERED(l) ? ' · 1 OF 1' : ''}</div>` : o.holo && l.tier !== 'unverified' ? `<div class="holotag">✦ HOLO${o.serial && NUMBERED(l) ? ' · No. ' + o.serial : ''}</div>` : o.serial && NUMBERED(l) ? `<div class="holotag sertag">No. ${o.serial}</div>` : ''}
   </div>`;
 }
@@ -1816,7 +1816,7 @@ function showLevel(key) {
     ${l.tier === 'event' ? upInfoHTML(l) : ''}
     <p>You own: <b>${own ? own.count : 0}</b> ${own && own.holo ? `(${own.holo} holo)` : ''}<br>
     <span class="muted">${l.tier === 'event' && l.info?.kind === 'player' ? (() => { const om = {}; for (const [k, x] of Object.entries(ownership(S.myCards))) om[k] = {holo: !!x.holo, golden: !!x.golden};
-      const m = own?.golden ? 4 : own?.holo ? 2 : 1; return `+${fmtS(CREATOR_BASE)} ★, plus +50% Stars on ${esc(l.name)}'s levels you own (holo doubles both, golden ×4) · ${own ? 'now' : 'would give'} +${fmtS(evCreatorBoost(l, om, m))} ★ · ${cardOdds(l)}`; })() : l.tier === 'event' ? `Worth ${fmtS(l.points)} ★ Stars, ${fmtS(l.points * evMult(l, {holo: 1}))} ★ as holo${S.me.golden_cards ? `, ${fmtS(l.points * evMult(l, {golden: 1}))} ★ golden` : ''} · ${cardOdds(l)}` : l.tier === 'stat' ? `Worth ${fmt(l.points)} pts in the main game` : l.tier === 'eventreward' ? (key === 'EVENTREWARD_kryptos' ? `Worth ${fmt(l.points)} pts in the main game` : `Worth ${fmt(l.points)} pts + ${Math.round(rewardShare(l) * 100)}% of your best level card in the main game, and makes event timers 1 min faster`) : `Worth ${fmt(l.points)} pts, or ${fmt(l.points * RULES.holoMult)} as holo`}${S.me.golden_cards && l.rank ? `, ${fmt(l.points * RULES.goldMult)} golden` : ''}</span>
+      const m = own?.golden ? 4 : own?.holo ? 2 : 1; return `+${fmtS(CREATOR_BASE)} ★, plus +50% Stars on ${esc(l.name)}'s levels you own (holo doubles both, golden ×4) · ${own ? 'now' : 'would give'} +${fmtS(evCreatorBoost(l, om, m))} ★ · ${cardOdds(l)}`; })() : evUnv(l) ? `Worth as many Stars as your best event card (now ${fmtS(bestEvVal())} ★)` : l.tier === 'event' ? `Worth ${fmtS(l.points)} ★ Stars, ${fmtS(l.points * evMult(l, {holo: 1}))} ★ as holo${S.me.golden_cards ? `, ${fmtS(l.points * evMult(l, {golden: 1}))} ★ golden` : ''} · ${cardOdds(l)}` : l.tier === 'stat' ? `Worth ${fmt(l.points)} pts in the main game` : l.tier === 'eventreward' ? (key === 'EVENTREWARD_kryptos' ? `Worth ${fmt(l.points)} pts in the main game` : `Worth ${fmt(l.points)} pts + ${Math.round(rewardShare(l) * 100)}% of your best level card in the main game, and makes event timers 1 min faster`) : `Worth ${fmt(l.points)} pts, or ${fmt(l.points * RULES.holoMult)} as holo`}${S.me.golden_cards && l.rank ? `, ${fmt(l.points * RULES.goldMult)} golden` : ''}</span>
     ${S.me.golden_cards && l.rank ? `<br><span class="muted">${goldOwner(key) ? `★ Golden owned by <b class="goldtxt">${esc(goldOwner(key))}</b>` : '★ Golden not found yet'}</span>` : ''}</p>
     ${l.video_id ? `<p><a href="https://youtu.be/${esc(l.video_id)}" target="_blank" rel="noopener">${l.tier === 'event' ? 'Watch showcase' : 'Watch verification'} ↗</a></p>` : ''}
     ${own ? `<div class="locks"><div class="label" style="margin-bottom:6px">Your copies · locked ones can't be traded</div>${S.myCards.filter(c => c.level_key === key).sort((a, b) => !!b.golden - !!a.golden || b.holo - a.holo || (a.serial || 1e9) - (b.serial || 1e9)).map((c, i) =>
@@ -3446,7 +3446,7 @@ async function renderNewTrade(name) {
   const myOwn = ownership(S.myCards), theirOwn = ownership(theirs);
   const sortKeys = m => Object.keys(m).sort((a, b) => cardOrder(a) - cardOrder(b));
   const isP = c => ['player', 'uplayer'].includes(S.byKey[c.level_key]?.tier);   // secret Unverified players count as players
-  const isU = c => ['unverified', 'uplayer'].includes(S.byKey[c.level_key]?.tier);
+  const isU = c => ['unverified', 'uplayer'].includes(S.byKey[c.level_key]?.tier) || evUnv(S.byKey[c.level_key]);
   const side = (cards, sel, q, f) => {
     const ev = inEv(), lvOf = c => S.byKey[c.level_key], isE = c => lvOf(c)?.tier === 'event', cur = c => isE(c) && lvOf(c)?.info?.event === S.event?.id;
     const isPC = c => ev ? lvOf(c)?.info?.kind === 'player' : isP(c);   // player card (main) / creator card (event)
@@ -3469,7 +3469,7 @@ async function renderNewTrade(name) {
     const chip = (g, v, t) => `<button class="chip ${f[g] === v ? 'on' : ''}" data-${id}="${g}:${v}">${t}</button>`, ev = inEv();
     const kinds = ev ? [['levels', 'Levels'], ...(S.levels.some(l => l.tier === 'event' && l.info?.event === S.event?.id && l.info?.kind === 'player') ? [['players', '★ Creators']] : [])]
       : [['levels', 'Levels'], ...(S.me.player_cards ? [['players', '★ Players']] : [])];   // event cards only trade for event cards
-    return `${kinds.length ? `<div class="chips" style="margin:0 0 6px">${kinds.map(([v, t]) => chip('k', v, t)).join('')}${ev ? '' : `<button class="chip ${f.u ? 'on' : ''}" data-${id}="u:${f.u ? '' : '1'}">${f.u ? 'Unverified' : '<span class="unvtxt">Unverified</span>'}</button>`}</div>` : ''}
+    return `${kinds.length ? `<div class="chips" style="margin:0 0 6px">${kinds.map(([v, t]) => chip('k', v, t)).join('')}<button class="chip ${f.u ? 'on' : ''}" data-${id}="u:${f.u ? '' : '1'}">${f.u ? 'Unverified' : '<span class="unvtxt">Unverified</span>'}</button></div>` : ''}
       <div class="chips" style="margin:0 0 6px">${chip('s', 'all', 'All')}${chip('s', 'holo', '✦ Holo')}${S.me.golden_cards ? chip('s', 'golden', '★ Golden') : ''}${chip('s', 'dupes', 'Dupes')}</div>
       <div class="chips" style="margin:0 0 8px">${chip('r', 'all', 'Every rarity')}${[...TIERS].reverse().map(t => chip('r', t, t[0].toUpperCase() + t.slice(1))).join('')}</div>`;
   };
@@ -3837,14 +3837,13 @@ const nRank = (r, o = {}) => { const l = S.levels.find(x => x.rank === r && TIER
 const nName = (n, o = {}) => { const l = S.levels.find(x => x.name === n && x.tier !== 'event'); return l ? [l.key, o] : null; };
 const CHANGELOG = [   // v = internal id (tells who has seen what); the number shown is the update's position, oldest = 1
   {v: 19, name: 'Event Catch-up', c: '#2dd4bf', items: [
-    "**Upcoming Demons is extended by 2 days**",
-    "**Event packs** refill every **10 minutes** (was 12), and you can save up to **10**",
-    "Event rewards are now **claimed automatically** as soon as you reach them",
-    "**Event reward cards can be traded** once their event is over",
-    "**11 new event levels**: Io, OURANOPHOBIA, TON 618 (Remake), Singularity, KRATOS, Nibelheim, Taron, One More Attempt, Scattered Faith, Purgatory and Tunnel of Serpent. Rarities were updated to fit them",
-    "**Unverified event cards**: 7 impossible levels (Open Window, Carmine Bullet, Tax Evasion and more). **Only 1 of each exists**. One turns up in event packs about every half day, and the first to keep it gets it",
-    "**Thumbnail previews**: hover a card (or open one on your phone) to flip through different parts of its level"],
-    ex: () => [nCard('EVENT_upcoming1_unv_openwindow'), nCard('EVENT_upcoming1_io'), nCard('EVENT_upcoming1_scatteredfaith')]},
+    "Upcoming Demons is **extended by 2 days**",
+    "Event packs: **1 every 10 minutes**, save up to **10**. Rewards are **claimed automatically**",
+    "**11 new event levels**, including Io, OURANOPHOBIA and TON 618 (Remake)",
+    "**7 Unverified event cards**: only 1 of each exists, about one turns up every half day. Each is worth as much as **your best event card**",
+    "Event reward cards can be **traded once their event ends**",
+    "**Thumbnail previews**: hover or open a card to see other parts of the level"],
+    ex: () => [nCard('EVENT_upcoming1_unv_openwindow'), nCard('EVENT_upcoming1_io'), nCard('EVENT_upcoming1_ouranophobia')]},
   {v: 18, name: 'Badges & Balance', c: '#ff5a5a', items: [
     "**Badge revamp**: every badge rank now has steps **I to IV**, and Grandmaster goes all the way to **XXI**",
     "New **rank symbols**, also shown next to names on the **leaderboard**",
@@ -4064,7 +4063,8 @@ async function loadEvent(force) {
     sb.from('events').select('id,name,description,starts_at').gt('starts_at', new Date().toISOString()).order('starts_at').limit(1).then(r => (r.data || [])[0] || null, () => null),
     evId ? rpc('event_firsts', {p_event: evId}).catch(() => null) : null]);
   S.event = st; S.nextEvent = nx; evAt = Date.now();
-  if (S.event) { try { const r = await sb.from('events').select('notice').eq('id', S.event.id).limit(1); S.event.notice = (r.data || [])[0]?.notice || ''; } catch (e) {} }
+  if (S.event) { try { const r = await sb.from('events').select('notice').eq('id', S.event.id).limit(1); S.event.notice = (r.data || [])[0]?.notice || ''; } catch (e) {}
+    try { S.evUnv = await rpc('event_unv_info', {p_event: S.event.id}); } catch (e) { S.evUnv = null; } }
   // rewards are claimed by themselves as soon as you reach them
   const nxr = S.event?.rewards?.[S.event.claimed];
   if (nxr && S.event.score >= nxr.at && !S.evClaiming) { S.evClaiming = true;
@@ -4087,24 +4087,28 @@ function evCreatorBoost(cl, ownedMap, m) {   // ownedMap: key -> {holo, golden};
   return v;
 }
 function evInfo(owned, claims) {   // owned: [[key, holo, n, golden]] rows. Returns the Stars breakdown for the current event
-  const ev = S.event?.id, has = new Set(), om = {}; let cards = 0, holo = 0, gold = 0, n = 0, holos = 0, goldens = 0, creators = 0, rewards = 0, crBoost = 0;
+  const ev = S.event?.id, has = new Set(), om = {}; let cards = 0, holo = 0, gold = 0, n = 0, holos = 0, goldens = 0, creators = 0, rewards = 0, crBoost = 0, unvN = 0, best = 0;
   for (const [k, h, , g] of owned) om[k] = {holo: !!h, golden: !!g};
   for (const [k, h, , g] of owned) { const l = S.byKey[k]; if (!l || l.info?.event !== ev) continue;
     if (l.tier === 'event') { if (!evUnv(l)) { n++; if (h || g) holos++; if (g) goldens++; } has.add(k);
       if (l.info?.kind === 'player') { creators++; crBoost += evCreatorBoost(l, om, g ? 4 : h ? 2 : 1); }
-      else { cards += l.points; if (g) gold += l.points * 7; else if (h) holo += l.points * 2; } }
+      else if (evUnv(l)) unvN++;
+      else { cards += l.points; if (g) gold += l.points * 7; else if (h) holo += l.points * 2; best = Math.max(best, l.points * (g ? 8 : h ? 3 : 1)); } }
     if (l.tier === 'eventreward') rewards++; }
+  const unv = unvN * best;   // unverified event cards: each is worth your best event card
   const boost = 0;   // reward cards no longer add Stars
   const hset = new Set(owned.filter(r => r[1]).map(r => r[0]));
   const cl = claims ? new Set(claims) : null;
   const sets = (S.evSets || []).filter(st => st.keys.every(k => has.has(k)) && (!cl || cl.has(st.name))), hsets = (S.evSets || []).filter(st => st.keys.every(k => hset.has(k)) && (!cl || cl.has('✦' + st.name)));
   const setBonus = sets.reduce((s, st) => s + st.bonus, 0), holoSetBonus = hsets.reduce((s, st) => s + st.bonus, 0);
   crBoost = Math.round(crBoost);
-  return {n, holos, goldens, creators, cards, holo, gold, crBoost, rewards, boost, sets: sets.length, setBonus, holoSets: hsets.length, holoSetBonus, total: Math.round(cards + holo + gold + crBoost + boost + setBonus + holoSetBonus)};
+  return {n, holos, goldens, creators, cards, holo, gold, crBoost, rewards, boost, unv, unvN, sets: sets.length, setBonus, holoSets: hsets.length, holoSetBonus, total: Math.round(cards + holo + gold + unv + crBoost + boost + setBonus + holoSetBonus)};
 }
 // event collection grid with the same search + filters as the main collection
 function evGrid(list, cp) {
   const f = S.evF;
+  if (f.show === 'unv') { const u = S.levels.filter(l => evUnv(l) && l.info?.event === S.event?.id && matchQ(l, f.q)).sort((a, b) => (a.info.order ?? 0) - (b.info.order ?? 0));
+    return u.length ? `<div class="grid">${u.map(l => `<div>${cp[l.key] ? stackHTML(l, cp[l.key]) : cardHTML(l, {missing: true})}<div class="owners">${unvOwner(l.key) ? `Found by <b>${esc(unvOwner(l.key))}</b>` : 'Not found yet'}</div></div>`).join('')}</div>` : '<p class="muted">Nothing here.</p>'; }
   if (!list.some(l => l.info?.kind === 'player')) f.k = 'levels';
   let lv = list.filter(l => matchQ(l, f.q) && (f.r === 'all' || l.info?.rarity === f.r) && (f.k === 'all' || (f.k === 'creators') === (l.info?.kind === 'player')));
   if (f.show === 'golden') { const mine = l => (cp[l.key] || []).some(c => c.golden); lv = [...lv].sort((a, b) => mine(b) - mine(a) || !!goldOwner(b.key) - !!goldOwner(a.key));
@@ -4129,7 +4133,7 @@ function evChips(redraw, list, cp) {
     document.querySelectorAll('.chip[data-eg]').forEach(b => b.onclick = () => { f[b.dataset.eg] = b.dataset.v; redraw(); }); });
   const chip = (g, v, t) => `<button class="chip ${f[g] === v ? 'on' : ''}" data-eg="${g}" data-v="${v}">${t}</button>`;
   const rar = TIERS.filter(t => list.some(l => l.info?.rarity === t)).reverse();
-  return `${searchBox('evq', f.q, 'Search name or creator')}<div class="chips">${chip('show','all','All')}${chip('show','owned','Owned')}${chip('show','missing','Missing')}${chip('show','holo','✦ Holo')}${S.me.holo_dupe_packs ? chip('show','hdupes','✦ Holo dupes') : ''}${chip('show','dupes','Dupes')}${S.me.golden_cards ? chip('show','golden','★ Golden') : ''}</div>
+  return `${searchBox('evq', f.q, 'Search name or creator')}<div class="chips">${chip('show','all','All')}${chip('show','owned','Owned')}${chip('show','missing','Missing')}${chip('show','holo','✦ Holo')}${S.me.holo_dupe_packs ? chip('show','hdupes','✦ Holo dupes') : ''}${S.levels.some(l => evUnv(l) && l.info?.event === S.event?.id) ? chip('show','unv','<span class="unvtxt">Unverified</span>') : ''}${chip('show','dupes','Dupes')}${S.me.golden_cards ? chip('show','golden','★ Golden') : ''}</div>
     ${hasC ? `<div class="chips">${chip('k','levels','Levels')}${chip('k','creators','★ Creators')}</div>` : ''}
     <div class="chips">${chip('r','all','Every rarity')}${rar.map(t => chip('r', t, t[0].toUpperCase() + t.slice(1))).join('')}</div>`;
 }
@@ -4154,7 +4158,8 @@ function evOddsHTML(cards, crs = []) {
       <div style="overflow-x:auto"><table class="scoretbl" style="margin-top:6px"><thead><tr class="muted" style="font-size:12px"><td>Rarity</td><td style="text-align:right">Goldens left</td><td style="text-align:right">A specific golden, per pack</td></tr></thead><tbody>${rows}</tbody></table></div>`; };
   const gold = S.me.golden_cards ? `<b style="display:block;margin-top:18px" class="goldtxt">★ Goldens</b><p class="muted" style="font-size:12px;margin:4px 0 0">Only 1 golden of each card exists. Golden levels count 10× Stars, a golden creator boosts +200%. They get rarer as they're found.</p>
     ${crs.length ? '<b style="display:block;margin-top:10px;font-size:13px">In event packs</b>' : ''}${gtbl(cards)}${crs.length ? `<b style="display:block;margin-top:10px;font-size:13px">In creator packs</b>${gtbl(crs)}` : ''}` : '';
-  return `<details class="panel odds"><summary><b>Event pack odds</b></summary>${tbl(cards, crs.length ? 'Event packs' : '')}${tbl(crs, '★ Creator packs')}${gold}
+  const uv = S.evUnv, unvRow = uv && uv.total ? `<b style="display:block;margin-top:18px" class="unvtxt">Unverified</b><div class="muted" style="font-size:13px;margin-top:6px">${uv.left ? `An event pack has an unverified card: <b>${uv.chance > 0 ? (uv.chance >= .01 ? (uv.chance * 100).toFixed(1) + '%' : '1 in ' + fmt(Math.round(1 / uv.chance))) : '0%'}</b> right now · ${uv.left}/${uv.total} still unfound<br>The chance is 0 for ${uv.min_h} hours after one is found, then climbs to ${Math.round(uv.max * 100)}% at ${uv.full_h} hours (last one ${uv.hours < 1 ? 'under an hour' : Math.floor(uv.hours) + ' hour' + (Math.floor(uv.hours) === 1 ? '' : 's')} ago).` : 'All found!'}</div>` : '';
+  return `<details class="panel odds"><summary><b>Event pack odds</b></summary>${tbl(cards, crs.length ? 'Event packs' : '')}${unvRow}${tbl(crs, '★ Creator packs')}${gold}
     <p class="muted" style="font-size:12px;margin:8px 0 0">Packs show 3 cards and you keep 1. Holo packs: every option is holo.</p></details>`;
 }
 // someone else's event collection (#/event/player/NAME)
@@ -4184,9 +4189,12 @@ const FACES = {"easy": "data:image/webp;base64,UklGRo4bAABXRUJQVlA4WAoAAAAQAAAAn
 function evUnvPanel(e, own) {   // the event's unverified 1-of-1 cards: who found them
   const u = S.levels.filter(l => evUnv(l) && l.info?.event === e.id).sort((a, b) => (a.info.order ?? 0) - (b.info.order ?? 0)); if (!u.length) return '';
   const found = u.filter(l => unvOwner(l.key)).length;
-  return `<div class="panel"><h2>Unverified · ${found}/${u.length} found</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Impossible levels. Only 1 of each exists. One turns up in event packs about every half day (the chance builds up after each one is found), and the first player to keep it gets it. Worth ${fmtS(u[0].points)} ★ each.</p>
+  return `<div class="panel"><h2>Unverified · ${found}/${u.length} found</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Impossible levels. Only 1 of each exists. One turns up in event packs about every half day (the chance builds up after each one is found), and the first player to keep it gets it. Each one is worth as many Stars as your best event card.</p>
     <div class="grid">${u.map(l => `<div>${cardHTML(l, {missing: !own[l.key]})}<div class="owners">${unvOwner(l.key) ? `Found by <b>${esc(unvOwner(l.key))}</b>` : 'Not found yet'}</div></div>`).join('')}</div></div>`;
 }
+function bestEvVal() {   // your best event level card's Stars (internal units), what an unverified event card is worth
+  let b = 0; for (const c of S.myCards || []) { const l = S.byKey[c.level_key]; if (!l || l.tier !== 'event' || l.info?.event !== S.event?.id || l.info?.kind === 'player' || evUnv(l)) continue;
+    b = Math.max(b, l.points * (c.golden ? 8 : c.holo ? 3 : 1)); } return b; }
 function evScoreOf(owned) { return evInfo(owned).total; }
 const myOwnedRows = () => { const o = ownership(S.myCards); return Object.entries(o).map(([k, x]) => [k, !!x.holo, x.count, !!x.golden]); };
 const evRewardText = (r, i) => {
@@ -4230,12 +4238,11 @@ async function renderEvent(page = 'packs') {
       return `<div class="cbox ${x.d ? 'done' : ''}"><div class="row">${creatorIcon(x.c)}<b style="flex:1">${esc(s.name)}</b></div>${minisHTML(s.keys, own)}${x.prog}</div>`; };
   if (page === 'collection') {
     const rw = S.levels.filter(l => l.tier === 'eventreward' && l.info?.event === e.id).sort((a, b) => a.points - b.points), hol = cards.filter(l => own[l.key] && own[l.key].holo).length;
-    app.innerHTML = `<div class="panel"><div class="row between"><h2 style="margin:0">Event collection · ${owned}/${cards.length} · <span class="hcount">✦ ${hol}/${cards.length} holo</span> · ${st(e.score)}</h2>
+    app.innerHTML = `${S.evF?.show === 'unv' ? '' : evUnvPanel(e, own)}<div class="panel"><div class="row between"><h2 style="margin:0">Event collection · ${owned}/${cards.length} · <span class="hcount">✦ ${hol}/${cards.length} holo</span> · ${st(e.score)}</h2>
       <div class="row" style="gap:8px"><button class="holotog" id="evCraftAll">✦ Turn all dupes into holos</button>${S.me.holo_dupe_packs ? '<button class="holotog" id="evHx">✦ Extra holos → packs</button>' : ''}</div></div><br>
       ${evChips(() => renderEvent('collection'), cards, cp)}<div id="evgrid">${evGrid(cards, cp)}</div></div>
       ${rw.length ? `<div class="panel"><h2>Reward cards · ${rw.filter(l => own[l.key]).length}/${rw.length}</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">From the reward track. They count in your main score and make your event timers faster.</p>
         <div class="grid">${rw.map(l => cardHTML(l, {missing: !own[l.key]})).join('')}</div></div>` : ''}
-      ${evUnvPanel(e, own)}
       ${S.byKey['EVENTREWARD_kryptos'] ? `<div class="panel"><h2>Secret</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Only 5 exist.</p>
         <div class="grid">${cardHTML(S.byKey['EVENTREWARD_kryptos'], {missing: !own['EVENTREWARD_kryptos']})}</div></div>` : ''}`;
     if ($('#evHx')) $('#evHx').onclick = () => holoExtras('event', () => renderEvent('collection'));
