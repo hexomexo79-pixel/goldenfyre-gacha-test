@@ -1085,6 +1085,7 @@ body.ldm .stc-patch svg,body.ldm .sins svg{filter:none}
 .upi .uc.s-ver{background:#16a34a33;border-color:#16a34a;color:#86efac}.upi .uc.s-ing{background:#f59e0b26;border-color:#f59e0b;color:#fcd34d}.upi .uc.s-open{background:#3b82f626;border-color:#3b82f6;color:#93c5fd}
 .upi .unote{font-size:13px;line-height:1.45;color:#ddd;font-style:italic}
 .upi .usrc{font-size:10.5px;color:#666;text-align:center}
+.thumb img{transition:opacity .14s}
 </style>
 <script>window.TEST_MODE=true</script>
 </head>
@@ -3839,8 +3840,9 @@ const CHANGELOG = [   // v = internal id (tells who has seen what); the number s
     "**Upcoming Demons is extended by 2 days**",
     "**Event packs** refill every **10 minutes** (was 12), and you can save up to **10**",
     "**Reward steps**: every event reward now has steps **1 to 4** (Society 1, Society 2...). Each step replaces the one before and is worth more. Rewards are **claimed automatically**",
-    "**8 new event levels**: Io, Silent Dicctras, Nibelheim, Taron, One More Attempt, Scattered Faith, Purgatory and Tunnel of Serpent. Rarities were updated to fit them",
-    "**Unverified event cards**: 6 impossible levels (Open Window, Tax Evasion, CYCLOLCYC and more). **Only 1 of each exists**: they show up in event packs, and the first to keep one gets it"],
+    "**11 new event levels**: Io, OURANOPHOBIA, TON 618 (Remake), Singularity, KRATOS, Nibelheim, Taron, One More Attempt, Scattered Faith, Purgatory and Tunnel of Serpent. Rarities were updated to fit them",
+    "**Unverified event cards**: 7 impossible levels (Open Window, Carmine Bullet, Tax Evasion and more). **Only 1 of each exists**. One turns up in event packs about every half day, and the first to keep it gets it",
+    "**Thumbnail previews**: hover a card (or open one on your phone) to flip through different parts of its level"],
     ex: () => [nCard('EVENT_upcoming1_unv_openwindow'), nCard('EVENT_upcoming1_io'), nCard('EVENT_upcoming1_scatteredfaith')]},
   {v: 18, name: 'Badges & Balance', c: '#ff5a5a', items: [
     "**Badge revamp**: every badge rank now has steps **I to IV**, and Grandmaster goes all the way to **XXI**",
@@ -4181,7 +4183,7 @@ const FACES = {"easy": "data:image/webp;base64,UklGRo4bAABXRUJQVlA4WAoAAAAQAAAAn
 function evUnvPanel(e, own) {   // the event's unverified 1-of-1 cards: who found them
   const u = S.levels.filter(l => evUnv(l) && l.info?.event === e.id).sort((a, b) => (a.info.order ?? 0) - (b.info.order ?? 0)); if (!u.length) return '';
   const found = u.filter(l => unvOwner(l.key)).length;
-  return `<div class="panel"><h2>Unverified · ${found}/${u.length} found</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Impossible levels. Only 1 of each exists: they can show up in event packs, and the first player to keep one gets it. Worth ${fmtS(u[0].points)} ★ each.</p>
+  return `<div class="panel"><h2>Unverified · ${found}/${u.length} found</h2><p class="muted" style="margin:-4px 0 12px;font-size:13px">Impossible levels. Only 1 of each exists. One turns up in event packs about every half day (the chance builds up after each one is found), and the first player to keep it gets it. Worth ${fmtS(u[0].points)} ★ each.</p>
     <div class="grid">${u.map(l => `<div>${cardHTML(l, {missing: !own[l.key]})}<div class="owners">${unvOwner(l.key) ? `Found by <b>${esc(unvOwner(l.key))}</b>` : 'Not found yet'}</div></div>`).join('')}</div></div>`;
 }
 function evScoreOf(owned) { return evInfo(owned).total; }
@@ -4420,6 +4422,45 @@ function disclaimer() {
   m.querySelector('button').onclick = () => { localStorage.setItem('gacha_disclaimer', '1'); localStorage.setItem('gacha_seen_v', SHOWN_LOG[0].v); m.remove(); };
   document.body.appendChild(m);
 }
+// thumbnail preview: hover a card (or open one) and its thumbnail cycles through other moments of the video every 2 seconds.
+// Uses YouTube's own auto frames (mq1/mq2/mq3 = about 25% / 50% / 75% into the video). Frames YouTube doesn't have are skipped.
+(() => {
+  const RE = /^(https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/)mqdefault\.jpg$/;
+  let cur = null;
+  const stop = () => { if (!cur) return; clearInterval(cur.t); clearTimeout(cur.f);
+    if (cur.img.isConnected) { cur.img.src = cur.orig; cur.img.style.opacity = ''; } cur = null; };
+  const start = (card, img, auto) => {
+    const m = (img.currentSrc || img.src).match(RE); if (!m) return;
+    stop();
+    const orig = m[0], frames = [orig, m[1] + 'mq1.jpg', m[1] + 'mq2.jpg', m[1] + 'mq3.jpg'];
+    let i = 0;
+    const me = cur = {card, img, orig, auto, t: null, f: null};
+    const show = () => {
+      if (cur !== me || !img.isConnected) { if (cur === me) stop(); return; }
+      i = (i + 1) % frames.length; const u = frames[i], pre = new Image();
+      pre.onload = () => { if (cur !== me) return;
+        if (pre.naturalWidth <= 120) { frames.splice(i, 1); i--; return; }   // YouTube's grey "no frame" image
+        img.style.opacity = '0.25'; me.f = setTimeout(() => { if (cur !== me) return; img.src = u; img.style.opacity = ''; }, 140); };
+      pre.src = u; };
+    me.f = setTimeout(show, 700); me.t = setInterval(show, 2000);
+  };
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const card = e.target.closest && e.target.closest('.card'); if (!card || (cur && cur.card === card)) return;
+    const img = card.querySelector('.thumb img'); if (img) start(card, img, false);
+  });
+  document.addEventListener('pointerout', e => {
+    if (!cur || cur.auto) return;
+    const to = e.relatedTarget; if (to && cur.card.contains(to)) return;
+    if (e.target.closest && e.target.closest('.card') === cur.card) stop();
+  });
+  setInterval(() => {   // an opened card (popup) cycles on its own, also on phones
+    if (cur && cur.img.isConnected && (cur.auto || cur.card.matches(':hover'))) return;
+    if (cur) stop();
+    const img = document.querySelector('.modal .box .card .thumb img');
+    if (img && !document.body.classList.contains('ldm')) start(img.closest('.card'), img, true);
+  }, 1000);
+})();
 whatsNew();
 disclaimer();
 // pause animations on cards that are off screen (big collections were lagging on phones)
