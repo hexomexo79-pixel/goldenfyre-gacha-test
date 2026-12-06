@@ -3451,7 +3451,7 @@ async function renderNewTrade(name) {
     const ev = inEv(), lvOf = c => S.byKey[c.level_key], isE = c => lvOf(c)?.tier === 'event', cur = c => isE(c) && lvOf(c)?.info?.event === S.event?.id;
     const isPC = c => ev ? lvOf(c)?.info?.kind === 'player' : isP(c);   // player card (main) / creator card (event)
     const kindOk = c => f.k === 'event' ? cur(c) : f.k === 'main' ? !isE(c) : (ev ? cur(c) : !isE(c)) && (f.k === 'players') === isPC(c);   // 'event' on the main page / 'main' on the event page = the other side's cards
-    let pool = cards.filter(c => !c.locked && (lvOf(c)?.tier !== 'eventreward' || c.level_key === 'EVENTREWARD_kryptos') && !sel.some(s => s.id === c.id) && lvOf(c) && matchQ(lvOf(c), q) && kindOk(c) && (!f.u || isU(c)) && (f.u || f.r === 'all' || rarOf(lvOf(c)) === f.r));
+    let pool = cards.filter(c => !c.locked && (lvOf(c)?.tier !== 'eventreward' || c.level_key === 'EVENTREWARD_kryptos' || lvOf(c)?.info?.event !== S.event?.id) && !sel.some(s => s.id === c.id) && lvOf(c) && matchQ(lvOf(c), q) && kindOk(c) && (!f.u || isU(c)) && (f.u || f.r === 'all' || rarOf(lvOf(c)) === f.r));
     if (f.s === 'holo') pool = pool.filter(c => c.holo && !c.golden);
     if (f.s === 'golden') pool = pool.filter(c => c.golden);
     let cp = copiesOf(pool);
@@ -3839,7 +3839,8 @@ const CHANGELOG = [   // v = internal id (tells who has seen what); the number s
   {v: 19, name: 'Event Catch-up', c: '#2dd4bf', items: [
     "**Upcoming Demons is extended by 2 days**",
     "**Event packs** refill every **10 minutes** (was 12), and you can save up to **10**",
-    "**Reward steps**: every event reward now has steps **1 to 4** (Society 1, Society 2...). Each step replaces the one before and is worth more. Rewards are **claimed automatically**",
+    "Event rewards are now **claimed automatically** as soon as you reach them",
+    "**Event reward cards can be traded** once their event is over",
     "**11 new event levels**: Io, OURANOPHOBIA, TON 618 (Remake), Singularity, KRATOS, Nibelheim, Taron, One More Attempt, Scattered Faith, Purgatory and Tunnel of Serpent. Rarities were updated to fit them",
     "**Unverified event cards**: 7 impossible levels (Open Window, Carmine Bullet, Tax Evasion and more). **Only 1 of each exists**. One turns up in event packs about every half day, and the first to keep it gets it",
     "**Thumbnail previews**: hover a card (or open one on your phone) to flip through different parts of its level"],
@@ -4424,42 +4425,41 @@ function disclaimer() {
 }
 // thumbnail preview: hover a card (or open one) and its thumbnail cycles through other moments of the video every 2 seconds.
 // Uses YouTube's own auto frames (mq1/mq2/mq3 = about 25% / 50% / 75% into the video). Frames YouTube doesn't have are skipped.
+// Works from the mouse position each tick, so it keeps going even if the page redraws the card.
 (() => {
-  const RE = /^(https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/)mqdefault\.jpg$/;
-  let cur = null;
-  const stop = () => { if (!cur) return; clearInterval(cur.t); clearTimeout(cur.f);
-    if (cur.img.isConnected) { cur.img.src = cur.orig; cur.img.style.opacity = ''; } cur = null; };
-  const start = (card, img, auto) => {
-    const m = (img.currentSrc || img.src).match(RE); if (!m) return;
-    stop();
-    const orig = m[0], frames = [orig, m[1] + 'mq1.jpg', m[1] + 'mq2.jpg', m[1] + 'mq3.jpg'];
-    let i = 0;
-    const me = cur = {card, img, orig, auto, t: null, f: null};
-    const show = () => {
-      if (cur !== me || !img.isConnected) { if (cur === me) stop(); return; }
-      i = (i + 1) % frames.length; const u = frames[i], pre = new Image();
-      pre.onload = () => { if (cur !== me) return;
-        if (pre.naturalWidth <= 120) { frames.splice(i, 1); i--; return; }   // YouTube's grey "no frame" image
-        img.style.opacity = '0.25'; me.f = setTimeout(() => { if (cur !== me) return; img.src = u; img.style.opacity = ''; }, 140); };
-      pre.src = u; };
-    me.f = setTimeout(show, 700); me.t = setInterval(show, 2000);
+  const RE = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:mqdefault|mq[123])\.jpg$/;
+  const bad = {};   // frames YouTube doesn't have: "id/mq2" -> true
+  let mx = -1, my = -1, mouse = false, cur = null;   // cur: {id, img, i, next}
+  document.addEventListener('pointermove', e => { mouse = e.pointerType !== 'touch'; mx = e.clientX; my = e.clientY; }, {passive: true});
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') mouse = false; }, {passive: true});
+  document.documentElement.addEventListener('mouseleave', () => { mx = my = -1; });
+  const frameUrl = (id, i) => `https://i.ytimg.com/vi/${id}/${i ? 'mq' + i : 'mqdefault'}.jpg`;
+  const setFrame = (img, id, i) => { const u = frameUrl(id, i); if (img.src === u) return;
+    img.style.opacity = '0.25'; setTimeout(() => { img.src = u; img.style.opacity = ''; }, 140); };
+  const target = () => {
+    if (!document.body.classList.contains('ldm')) {
+      const pop = document.querySelector('.modal .box .card .thumb img');   // an opened card cycles on its own (phones too)
+      if (pop) return pop;
+      if (mouse && mx >= 0) { const c = document.elementFromPoint(mx, my)?.closest?.('.card'); const img = c && c.querySelector('.thumb img'); if (img) return img; }
+    }
+    return null;
   };
-  document.addEventListener('pointerover', e => {
-    if (e.pointerType === 'touch') return;
-    const card = e.target.closest && e.target.closest('.card'); if (!card || (cur && cur.card === card)) return;
-    const img = card.querySelector('.thumb img'); if (img) start(card, img, false);
-  });
-  document.addEventListener('pointerout', e => {
-    if (!cur || cur.auto) return;
-    const to = e.relatedTarget; if (to && cur.card.contains(to)) return;
-    if (e.target.closest && e.target.closest('.card') === cur.card) stop();
-  });
-  setInterval(() => {   // an opened card (popup) cycles on its own, also on phones
-    if (cur && cur.img.isConnected && (cur.auto || cur.card.matches(':hover'))) return;
-    if (cur) stop();
-    const img = document.querySelector('.modal .box .card .thumb img');
-    if (img && !document.body.classList.contains('ldm')) start(img.closest('.card'), img, true);
-  }, 1000);
+  setInterval(() => {
+    const img = target(), m = img && (img.getAttribute('src') || '').match(RE), id = m && m[1], now = Date.now();
+    if (!id) { if (cur) { if (cur.img.isConnected) setFrame(cur.img, cur.id, 0); cur = null; } return; }
+    if (!cur || cur.id !== id) { if (cur && cur.img.isConnected && cur.img !== img) setFrame(cur.img, cur.id, 0); cur = {id, img, i: 0, next: now + 700}; return; }
+    cur.img = img;
+    if (now < cur.next) { if (cur.i && img.src !== frameUrl(id, cur.i)) img.src = frameUrl(id, cur.i); return; }   // redrawn card: put the frame back
+    cur.next = now + 2000;
+    let i = cur.i;
+    for (let k = 0; k < 4; k++) { i = (i + 1) % 4; if (!bad[id + '/' + i]) break; }
+    const me = cur, pre = new Image();
+    pre.onload = () => { if (cur !== me) return;
+      if (pre.naturalWidth <= 120) { bad[id + '/' + i] = true; me.next = 0; return; }   // YouTube's grey "no frame" picture: skip it
+      me.i = i; setFrame(me.img, id, i); };
+    pre.onerror = () => { bad[id + '/' + i] = true; me.next = 0; };
+    pre.src = frameUrl(id, i);
+  }, 200);
 })();
 whatsNew();
 disclaimer();
